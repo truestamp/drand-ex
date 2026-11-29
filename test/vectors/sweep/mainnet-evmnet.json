@@ -1,0 +1,51 @@
+{
+  "name": "mainnet-evmnet",
+  "beacon_id": "evmnet",
+  "chain_hash": "04f1e9062b8a81f848fded9c12306733282b2727ecced50032187751166ec8c3",
+  "captured": "2026-11-29",
+  "info": {
+    "v1": {
+      "genesis_time": 1727521075,
+      "groupHash": "cd7ad2f0e0cce5d8c288f2dd016ffe7bc8dc88dbb229b3da2b6ad736490dfed6",
+      "hash": "04f1e9062b8a81f848fded9c12306733282b2727ecced50032187751166ec8c3",
+      "metadata": {
+        "beaconID": "evmnet"
+      },
+      "period": 3,
+      "public_key": "07e1d1d335df83fa98462005690372c643340060d205306a9aa8106b6bd0b3820557ec32c2ad488e4d4f6008f89a346f18492092ccc0d594610de2732c8b808f0095685ae3a85ba243747b1b2f426049010f6b73a0cf1d389351d5aaaa1047f6297d3a4f9749b33eb2d904c9d9ebf17224150ddd7abd7567a9bec6c74480ee0b",
+      "schemeID": "bls-bn254-unchained-on-g1"
+    },
+    "v2": {
+      "beacon_id": "evmnet",
+      "chain_hash": "04f1e9062b8a81f848fded9c12306733282b2727ecced50032187751166ec8c3",
+      "genesis_seed": "cd7ad2f0e0cce5d8c288f2dd016ffe7bc8dc88dbb229b3da2b6ad736490dfed6",
+      "genesis_time": 1727521075,
+      "period": 3,
+      "public_key": "07e1d1d335df83fa98462005690372c643340060d205306a9aa8106b6bd0b3820557ec32c2ad488e4d4f6008f89a346f18492092ccc0d594610de2732c8b808f0095685ae3a85ba243747b1b2f426049010f6b73a0cf1d389351d5aaaa1047f6297d3a4f9749b33eb2d904c9d9ebf17224150ddd7abd7567a9bec6c74480ee0b",
+      "scheme": "bls-bn254-unchained-on-g1"
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "v1": {
+        "randomness": "781b75698adc3af62cfa55db83cf0c73ae54e1ac8c0d4c3a2224126b65369ec5",
+        "round": 1,
+        "signature": "11f812d738a36b2210dc88c2d635ad8039588205f42445d6de09e6530165c3462a23aca348c84badcf8df5321ac24577b7963d5b0d780bc4626baedb45cde373"
+      },
+      "v2": {
+        "round": 1,
+        "signature": "11f812d738a36b2210dc88c2d635ad8039588205f42445d6de09e6530165c3462a23aca348c84badcf8df5321ac24577b7963d5b0d780bc4626baedb45cde373"
+      },
+      "sources": [
+        "api.drand.sh v1",
+        "api.drand.sh v2",
+        "api2.drand.sh v1",
+        "api2.drand.sh v2",
+        "api3.drand.sh v1",
+        "api3.drand.sh v2",
+        "drand.cloudflare.com v1"
+      ]
+    }
+  ]
+}

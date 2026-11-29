@@ -1,0 +1,392 @@
+{
+  "captured": "2026-11-29",
+  "cases": [
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "chain_hash_63_hex",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e97/public/latest",
+      "status": 404,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "GET /public/latest\nGET /{chainhash:[0-9A-Fa-f]{64}}/public/latest"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "latest",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/latest",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":34394943,\"randomness\":\"0cdd1baa4db6d36f7ca978503a14408e56f801192fdd8dbc29aa748f19b4c683\",\"signature\":\"84d989717fd8f1b860d341104d788a3e782c6a4423a66e9cff02b7338b3de1cf48cf227839fdd5914ccc80a298680627\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "latest_plus_1",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/34394944",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":34394944,\"randomness\":\"99928e7062bd1ef7e2195278ce6ccc22cfc42a6f5bf717ff7dab3cef4158d0a6\",\"signature\":\"a958591607629069e495a59330050981752fd94456719ca90d3f410a6d5ffdd9eb17213b0e9b7b9f661cf4cd569635d8\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "latest_plus_1000",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/34395943",
+      "status": 425,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "Requested future beacon\n"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "leading_zero_0001",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/0001",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":1,\"randomness\":\"1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a\",\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "malformed_chain_zz",
+      "path": "/zz/public/latest",
+      "status": 404,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "GET /public/latest\nGET /{chainhash:[0-9A-Fa-f]{64}}/public/latest"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "neg_1",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/-1",
+      "status": 404,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "GET /public/latest\nGET /public/{round:\\d+}\nGET /{chainhash:[0-9A-Fa-f]{64}}/public/latest\nGET /{chainhash:[0-9A-Fa-f]{64}}/public/{round:\\d+}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "nonexistent_chain",
+      "path": "/0000000000000000000000000000000000000000000000000000000000000000/public/latest",
+      "status": 500,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "Failed to get beacon\n"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "round_0",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/0",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":34394944,\"randomness\":\"99928e7062bd1ef7e2195278ce6ccc22cfc42a6f5bf717ff7dab3cef4158d0a6\",\"signature\":\"a958591607629069e495a59330050981752fd94456719ca90d3f410a6d5ffdd9eb17213b0e9b7b9f661cf4cd569635d8\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "round_1",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/1",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":1,\"randomness\":\"1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a\",\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "u64_max",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/18446744073709551615",
+      "status": 502,
+      "content_type": "text/html",
+      "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "u64_max_plus_1",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/18446744073709551616",
+      "status": 400,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "Failed to parse round parameter \"18446744073709551616\": strconv.ParseUint: parsing \"18446744073709551616\": value out of range\n"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v1",
+      "case": "uppercase_chain_hash",
+      "path": "/52DB9BA70E0CC0F6EAF7803DD07447A1F5477735FD3F661792BA94600C84E971/public/1",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":1,\"randomness\":\"1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a\",\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "beacon_id_round_1",
+      "path": "/v2/beacons/quicknet/rounds/1",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":1,\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "chain_hash_63_hex",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e97/rounds/latest",
+      "status": 404,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "GET /v2/chains/{chainhash:[0-9A-Fa-f]{64}}/rounds/latest"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "health",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/health",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"current\":34394951,\"expected\":34394951}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "latest",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/rounds/latest",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":34394946,\"signature\":\"ab318bfeab2966b0c59109a53a8019bc11b643785b4ab1ed31e9cb7754e11ab7c5ef93b052e4f8dcf03ff237dec9152f\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "latest_plus_1",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/rounds/34394944",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":34394944,\"signature\":\"a958591607629069e495a59330050981752fd94456719ca90d3f410a6d5ffdd9eb17213b0e9b7b9f661cf4cd569635d8\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "latest_plus_1000",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/rounds/34395943",
+      "status": 425,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "Requested future beacon\n"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "leading_zero_0001",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/rounds/0001",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":1,\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "malformed_chain_zz",
+      "path": "/v2/chains/zz/rounds/latest",
+      "status": 404,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "GET /v2/chains/{chainhash:[0-9A-Fa-f]{64}}/rounds/latest"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "neg_1",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/rounds/-1",
+      "status": 404,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "GET /v2/chains/{chainhash:[0-9A-Fa-f]{64}}/rounds/latest\nGET /v2/chains/{chainhash:[0-9A-Fa-f]{64}}/rounds/next\nGET /v2/chains/{chainhash:[0-9A-Fa-f]{64}}/rounds/{round:\\d+}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "nonexistent_chain",
+      "path": "/v2/chains/0000000000000000000000000000000000000000000000000000000000000000/rounds/latest",
+      "status": 500,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "Failed to get beacon\n"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "round_0",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/rounds/0",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":34394947,\"signature\":\"9540326ed936addcaf0999f60d53691089ee674f428c6b4c39f31cbc03b2155e74a6f0f49b88fe51ade4e30890ce5b06\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "round_1",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/rounds/1",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":1,\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\"}"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "rounds_next",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/rounds/next",
+      "status": 500,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "Failed to get beacon\n"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "u64_max",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/rounds/18446744073709551615",
+      "status": 502,
+      "content_type": "text/html",
+      "body": "<html>\r\n<head><title>502 Bad Gateway</title></head>\r\n<body>\r\n<center><h1>502 Bad Gateway</h1></center>\r\n</body>\r\n</html>\r\n"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "u64_max_plus_1",
+      "path": "/v2/chains/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/rounds/18446744073709551616",
+      "status": 400,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "Failed to parse round parameter \"18446744073709551616\": strconv.ParseUint: parsing \"18446744073709551616\": value out of range\n"
+    },
+    {
+      "relay": "https://api.drand.sh",
+      "api": "v2",
+      "case": "uppercase_chain_hash",
+      "path": "/v2/chains/52DB9BA70E0CC0F6EAF7803DD07447A1F5477735FD3F661792BA94600C84E971/rounds/1",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":1,\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\"}"
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "chain_hash_63_hex",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e97/public/latest",
+      "status": 400,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "unable to decode chain hash 52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e97: encoding/hex: odd length hex string\n"
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "latest",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/latest",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":34394943,\"signature\":\"84d989717fd8f1b860d341104d788a3e782c6a4423a66e9cff02b7338b3de1cf48cf227839fdd5914ccc80a298680627\",\"randomness\":\"0cdd1baa4db6d36f7ca978503a14408e56f801192fdd8dbc29aa748f19b4c683\"}"
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "latest_plus_1",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/34394944",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":34394944,\"signature\":\"a958591607629069e495a59330050981752fd94456719ca90d3f410a6d5ffdd9eb17213b0e9b7b9f661cf4cd569635d8\",\"randomness\":\"99928e7062bd1ef7e2195278ce6ccc22cfc42a6f5bf717ff7dab3cef4158d0a6\"}"
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "latest_plus_1000",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/34395943",
+      "status": 404,
+      "content_type": "application/json",
+      "body": ""
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "leading_zero_0001",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/0001",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":1,\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\",\"randomness\":\"1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a\"}"
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "malformed_chain_zz",
+      "path": "/zz/public/latest",
+      "status": 400,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "unable to decode chain hash zz: encoding/hex: invalid byte: U+007A 'z'\n"
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "neg_1",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/-1",
+      "status": 400,
+      "content_type": "application/json",
+      "body": ""
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "nonexistent_chain",
+      "path": "/0000000000000000000000000000000000000000000000000000000000000000/public/latest",
+      "status": 404,
+      "content_type": "text/plain; charset=utf-8",
+      "body": "there is no BeaconHandler for beaconHash [0000000000000000000000000000000000000000000000000000000000000000] in our beacons [map[52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971:0x3f3378c1f080 8990e7a9aaed2ffed73dbd7092123d6f289930540d7651336225dc172e51b2ce:0x3f3378c94370 default:0x3f3378c94370]]. Is the chain hash correct?. Please check it\n"
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "round_0",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/0",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":34394944,\"signature\":\"a958591607629069e495a59330050981752fd94456719ca90d3f410a6d5ffdd9eb17213b0e9b7b9f661cf4cd569635d8\",\"randomness\":\"99928e7062bd1ef7e2195278ce6ccc22cfc42a6f5bf717ff7dab3cef4158d0a6\"}"
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "round_1",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/1",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":1,\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\",\"randomness\":\"1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a\"}"
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "u64_max",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/18446744073709551615",
+      "status": 404,
+      "content_type": "application/json",
+      "body": ""
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "u64_max_plus_1",
+      "path": "/52db9ba70e0cc0f6eaf7803dd07447a1f5477735fd3f661792ba94600c84e971/public/18446744073709551616",
+      "status": 400,
+      "content_type": "application/json",
+      "body": ""
+    },
+    {
+      "relay": "https://drand.cloudflare.com",
+      "api": "v1",
+      "case": "uppercase_chain_hash",
+      "path": "/52DB9BA70E0CC0F6EAF7803DD07447A1F5477735FD3F661792BA94600C84E971/public/1",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":1,\"signature\":\"b55e7cb2d5c613ee0b2e28d6750aabbb78c39dcc96bd9d38c2c2e12198df95571de8e8e402a0cc48871c7089a2b3af4b\",\"randomness\":\"1466a6cd24e327188770752f6134001c64d6efcc590ccc26b721611ad96f165a\"}"
+    },
+    {
+      "relay": "https://pl-us.testnet.drand.sh",
+      "api": "v2",
+      "case": "rounds_next",
+      "path": "/v2/chains/cc9c398442737cbd141526600919edd69f1d6f9b4adb67e4d912fbc64341a9a5/rounds/next",
+      "status": 200,
+      "content_type": "application/json",
+      "body": "{\"round\":35585308,\"signature\":\"a2e90f26e137089b437a422a187bee0058037c76d3af193f68dadb4950801d63bea06f0486ee22948ab2354537a29093\"}"
+    }
+  ]
+}

@@ -1,0 +1,392 @@
+{
+  "name": "testnet-quicknet-t",
+  "beacon_id": "quicknet-t",
+  "chain_hash": "cc9c398442737cbd141526600919edd69f1d6f9b4adb67e4d912fbc64341a9a5",
+  "captured": "2026-11-29",
+  "info": {
+    "v1": {
+      "genesis_time": 1689232296,
+      "groupHash": "40d49d910472d4adb1d67f65db8332f11b4284eecf05c05c5eacd5eef7d40e2d",
+      "hash": "cc9c398442737cbd141526600919edd69f1d6f9b4adb67e4d912fbc64341a9a5",
+      "metadata": {
+        "beaconID": "quicknet-t"
+      },
+      "period": 3,
+      "public_key": "b15b65b46fb29104f6a4b5d1e11a8da6344463973d423661bb0804846a0ecd1ef93c25057f1c0baab2ac53e56c662b66072f6d84ee791a3382bfb055afab1e6a375538d8ffc451104ac971d2dc9b168e2d3246b0be2015969cbaac298f6502da",
+      "schemeID": "bls-unchained-g1-rfc9380"
+    },
+    "v2": {
+      "beacon_id": "quicknet-t",
+      "chain_hash": "cc9c398442737cbd141526600919edd69f1d6f9b4adb67e4d912fbc64341a9a5",
+      "genesis_seed": "40d49d910472d4adb1d67f65db8332f11b4284eecf05c05c5eacd5eef7d40e2d",
+      "genesis_time": 1689232296,
+      "period": 3,
+      "public_key": "b15b65b46fb29104f6a4b5d1e11a8da6344463973d423661bb0804846a0ecd1ef93c25057f1c0baab2ac53e56c662b66072f6d84ee791a3382bfb055afab1e6a375538d8ffc451104ac971d2dc9b168e2d3246b0be2015969cbaac298f6502da",
+      "scheme": "bls-unchained-g1-rfc9380"
+    }
+  },
+  "consecutive_run_start": 18520437,
+  "rounds": [
+    {
+      "round": 1,
+      "v1": {
+        "randomness": "5c1dd096cd32cd272fcd2ad6e4d46d33713d16618ede11bae63da90edc3fbb1b",
+        "round": 1,
+        "signature": "81d347e1c4be0e4277112de281d3a52aa1190bbd2f0ad7954e22799d168e61b60b4a0c46fc5a2777963cb739a0243e21"
+      },
+      "v2": {
+        "round": 1,
+        "signature": "81d347e1c4be0e4277112de281d3a52aa1190bbd2f0ad7954e22799d168e61b60b4a0c46fc5a2777963cb739a0243e21"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 2,
+      "v1": {
+        "randomness": "6f3a1df67f35c81604674f9bf173be73fc4ebd021f9d164e18d4a06f92e4e6ad",
+        "round": 2,
+        "signature": "b1a1c8be658e157a3204a97617b2ecc208a77977b7a578a1c09b7479814528ff877ee78abea6bbfbc18477c011167699"
+      },
+      "v2": {
+        "round": 2,
+        "signature": "b1a1c8be658e157a3204a97617b2ecc208a77977b7a578a1c09b7479814528ff877ee78abea6bbfbc18477c011167699"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 3,
+      "v1": {
+        "randomness": "1a83ac63ab83e73c641f9242c54369d714c961198ef3820d275557668dee17d2",
+        "round": 3,
+        "signature": "afd9431668692374c750c9916a67a23754720441fd4bee8518da74792c63d56643952de84508f8b54b749f195abcc500"
+      },
+      "v2": {
+        "round": 3,
+        "signature": "afd9431668692374c750c9916a67a23754720441fd4bee8518da74792c63d56643952de84508f8b54b749f195abcc500"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1000,
+      "v1": {
+        "randomness": "739ba6e75a6b8a9ae1e1fe408163f820d0584935b28d50bcd26339bfc48aca15",
+        "round": 1000,
+        "signature": "95eefb5d443bb029594b17c83bc20aa5976997cb62cd07bd9f77e66089d49e02292d5f329fd0219daf11ff61ffafe6fe"
+      },
+      "v2": {
+        "round": 1000,
+        "signature": "95eefb5d443bb029594b17c83bc20aa5976997cb62cd07bd9f77e66089d49e02292d5f329fd0219daf11ff61ffafe6fe"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1000000,
+      "v1": {
+        "randomness": "6653a535b1abc622855f58cb2751df6d84e1c346edb39e85589417f20d2a13b8",
+        "round": 1000000,
+        "signature": "835e79573e374013b24ef3b7884480c58d52e37f1d0a772d0f863a424cee9d85d436e3e0e8149049fc6ec45bdfc80cf1"
+      },
+      "v2": {
+        "round": 1000000,
+        "signature": "835e79573e374013b24ef3b7884480c58d52e37f1d0a772d0f863a424cee9d85d436e3e0e8149049fc6ec45bdfc80cf1"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 8877655,
+      "v1": {
+        "randomness": "aa620ba6177d82af0be9a62ed7a68a509027d50f3ddfe058361786c04952b1a5",
+        "round": 8877655,
+        "signature": "aeb82a59d2921ee488f26711de2af9f60535777ed515013b833edadc9da42b24a8fa3f0531131043102085ee43eacadc"
+      },
+      "v2": {
+        "round": 8877655,
+        "signature": "aeb82a59d2921ee488f26711de2af9f60535777ed515013b833edadc9da42b24a8fa3f0531131043102085ee43eacadc"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 16365892,
+      "v1": {
+        "randomness": "1bf77cce3520d6a9e18f90dca083954838c282dacb26a06d3736d991b0202d44",
+        "round": 16365892,
+        "signature": "8c95ce2769cca2a2f60acb16c5cbf87f0ab49df765be7b00daf5f76427c058d13df966ee57ed94fd642c247902263ba1"
+      },
+      "v2": {
+        "round": 16365892,
+        "signature": "8c95ce2769cca2a2f60acb16c5cbf87f0ab49df765be7b00daf5f76427c058d13df966ee57ed94fd642c247902263ba1"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 18520437,
+      "v1": {
+        "randomness": "3f56e54a33f367390d567d705fff84070892ca7cd0e45934d25f1db22634be34",
+        "round": 18520437,
+        "signature": "887d43b15ec35bab0a47475d1349d073b88a364927aaff97d7d832ea050f15ebfa04a122f829978d99277cdf8a5a3b6d"
+      },
+      "v2": {
+        "round": 18520437,
+        "signature": "887d43b15ec35bab0a47475d1349d073b88a364927aaff97d7d832ea050f15ebfa04a122f829978d99277cdf8a5a3b6d"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 18520438,
+      "v1": {
+        "randomness": "969999e763aafab9d355215be4eb38c06b9339df1ae2fd858ca289ebf5b379ec",
+        "round": 18520438,
+        "signature": "92a408438b436f39f99afd02821dccd6b0074f698c1921d17263435109c7b170935425451a1594ef9e58683e7fc66b75"
+      },
+      "v2": {
+        "round": 18520438,
+        "signature": "92a408438b436f39f99afd02821dccd6b0074f698c1921d17263435109c7b170935425451a1594ef9e58683e7fc66b75"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 18520439,
+      "v1": {
+        "randomness": "9779e998ca3ca614972f383f87e7838d2d8c511111ee3f5078a88ded9a1df5c7",
+        "round": 18520439,
+        "signature": "b3c6e90b0054c4db20b9a075940b5b4468b992a9a06d12453fd4436794bb65763722b2e6794fb006e8f84bae9301fce6"
+      },
+      "v2": {
+        "round": 18520439,
+        "signature": "b3c6e90b0054c4db20b9a075940b5b4468b992a9a06d12453fd4436794bb65763722b2e6794fb006e8f84bae9301fce6"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 18520440,
+      "v1": {
+        "randomness": "c0a782d221974af293b8eec4beeb4f2baecab3fd3272c6f4e0b6889733bb11b5",
+        "round": 18520440,
+        "signature": "b96c3219768db2e7cc584b2a4d2553ad946ccc9d2cdde60bfee3deff777574290f38810daf075451233beec27d34ecf3"
+      },
+      "v2": {
+        "round": 18520440,
+        "signature": "b96c3219768db2e7cc584b2a4d2553ad946ccc9d2cdde60bfee3deff777574290f38810daf075451233beec27d34ecf3"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 18520441,
+      "v1": {
+        "randomness": "9c794dd17910777b5ff3bebc1f41f17b7813847802d5708d304b261b948c1d03",
+        "round": 18520441,
+        "signature": "83a207b67e55e03a10cbc4930b4bdc9b5a64ec96696cf9a57492df37b9f7d0d90b9a23342c5c3ae9dad8d097d9f925e1"
+      },
+      "v2": {
+        "round": 18520441,
+        "signature": "83a207b67e55e03a10cbc4930b4bdc9b5a64ec96696cf9a57492df37b9f7d0d90b9a23342c5c3ae9dad8d097d9f925e1"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 18520442,
+      "v1": {
+        "randomness": "f077a0eae956dd24501f3769a4de542bc08b1203a1611da3bb8067d4494ec9d0",
+        "round": 18520442,
+        "signature": "965317628caeebc34f4408f29294be1eae1d8ec15ccb7c30c981c1d47d4ff43206f6ce92e5987ea127870d1ca19bbee9"
+      },
+      "v2": {
+        "round": 18520442,
+        "signature": "965317628caeebc34f4408f29294be1eae1d8ec15ccb7c30c981c1d47d4ff43206f6ce92e5987ea127870d1ca19bbee9"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 18520443,
+      "v1": {
+        "randomness": "f65a4364e21b01ded6a9e729add0a07fb9ff5bb2a6eaf2cbf1406255df8a11c9",
+        "round": 18520443,
+        "signature": "91b03c5ec9e700a53edb7634d482d7b12c59e3403634525ef91ef3cfd459bb72e796eeb638792a0950c48bd2a510779b"
+      },
+      "v2": {
+        "round": 18520443,
+        "signature": "91b03c5ec9e700a53edb7634d482d7b12c59e3403634525ef91ef3cfd459bb72e796eeb638792a0950c48bd2a510779b"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 18520444,
+      "v1": {
+        "randomness": "9272061a689c322eb92241f22e1354c06206f9fb9d58506eb252bd870ea382b5",
+        "round": 18520444,
+        "signature": "94fdeeb3a82cc58d5fcf09efebf78e4874f7e24f77455f4b2caea552b3cdcb1ee7a9e975b7965427a9fdc5ee20009afc"
+      },
+      "v2": {
+        "round": 18520444,
+        "signature": "94fdeeb3a82cc58d5fcf09efebf78e4874f7e24f77455f4b2caea552b3cdcb1ee7a9e975b7965427a9fdc5ee20009afc"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 18520445,
+      "v1": {
+        "randomness": "5e763929f89728325c1605e76314d20d8ae3ffd383f5980fafa0f6ad6042fb2e",
+        "round": 18520445,
+        "signature": "a2f2afe0d1939e73ff35876a9507e0143625557a7084f0e7831255f2b34295afaee11cb04b06ea9bf93134bfbcb39b24"
+      },
+      "v2": {
+        "round": 18520445,
+        "signature": "a2f2afe0d1939e73ff35876a9507e0143625557a7084f0e7831255f2b34295afaee11cb04b06ea9bf93134bfbcb39b24"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 18520446,
+      "v1": {
+        "randomness": "e87fc27de3517598216ce22292b6458b9881c64cb1e1dd209bcb1ec096557ef0",
+        "round": 18520446,
+        "signature": "89bd821cdba24a3cd989bea2c4f72c18946c6bf1fb836cccd4df42397d5779e2c22adb04662b9af51ba54af30a61e86f"
+      },
+      "v2": {
+        "round": 18520446,
+        "signature": "89bd821cdba24a3cd989bea2c4f72c18946c6bf1fb836cccd4df42397d5779e2c22adb04662b9af51ba54af30a61e86f"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 19040493,
+      "v1": {
+        "randomness": "022f367340872c7c2f1277950581b1b9ad62e375a8eb5d57c18c401041a86c7a",
+        "round": 19040493,
+        "signature": "935c9729a837ac22a6204feeb0e3b9987ff40a95c3d389364f44db9dfe7560f11345745fc8b19777dc8440af037f7e34"
+      },
+      "v2": {
+        "round": 19040493,
+        "signature": "935c9729a837ac22a6204feeb0e3b9987ff40a95c3d389364f44db9dfe7560f11345745fc8b19777dc8440af037f7e34"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 20175127,
+      "v1": {
+        "randomness": "cd7f9a3e92ebb84004cf6f3d74c2d8f820113b5fa6c211dbb9ad183a9d3cda38",
+        "round": 20175127,
+        "signature": "a62b1c7e21157c8a111a8b2feae170efffad81d1d25c06bd5454f987e65512428bf29b7901cb0f99d6fc6fe6f63e0d88"
+      },
+      "v2": {
+        "round": 20175127,
+        "signature": "a62b1c7e21157c8a111a8b2feae170efffad81d1d25c06bd5454f987e65512428bf29b7901cb0f99d6fc6fe6f63e0d88"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    }
+  ]
+}

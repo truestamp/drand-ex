@@ -1,0 +1,49 @@
+{
+  "name": "testnet-evmnet-t",
+  "beacon_id": "evmnet-t",
+  "chain_hash": "ddb3665060932c267aacde99049ea31f3f5a049b1741c31cf71cd5d7d11a8da2",
+  "captured": "2026-11-29",
+  "info": {
+    "v1": {
+      "genesis_time": 1727250627,
+      "groupHash": "f545c6377105a1de29a503a3b6b00aaa5ad616f067244167b66923cfae9f9baa",
+      "hash": "ddb3665060932c267aacde99049ea31f3f5a049b1741c31cf71cd5d7d11a8da2",
+      "metadata": {
+        "beaconID": "evmnet-t"
+      },
+      "period": 3,
+      "public_key": "0546004b115a345373035ab5a6d6f9b4f5524b7ce4d0fe09beadb1383a617511061ad03ee3c0d30a424e8dcc7197ff243c42d606b96a1c0ccefa364c26052cb20008ff17980701dd2c24b165240dcd78548c46fdd154a6baaeeafbb000bdbca52288e666f8928e322147986175895131b521f78ddec5a344af082670ff494c72",
+      "schemeID": "bls-bn254-unchained-on-g1"
+    },
+    "v2": {
+      "beacon_id": "evmnet-t",
+      "chain_hash": "ddb3665060932c267aacde99049ea31f3f5a049b1741c31cf71cd5d7d11a8da2",
+      "genesis_seed": "f545c6377105a1de29a503a3b6b00aaa5ad616f067244167b66923cfae9f9baa",
+      "genesis_time": 1727250627,
+      "period": 3,
+      "public_key": "0546004b115a345373035ab5a6d6f9b4f5524b7ce4d0fe09beadb1383a617511061ad03ee3c0d30a424e8dcc7197ff243c42d606b96a1c0ccefa364c26052cb20008ff17980701dd2c24b165240dcd78548c46fdd154a6baaeeafbb000bdbca52288e666f8928e322147986175895131b521f78ddec5a344af082670ff494c72",
+      "scheme": "bls-bn254-unchained-on-g1"
+    }
+  },
+  "rounds": [
+    {
+      "round": 1,
+      "v1": {
+        "randomness": "786be7d298fddd44e00b35a11e7a8179e452d6b7b7bf246bf9b5ece93b95b619",
+        "round": 1,
+        "signature": "1d6a229db910c63a9ad8c65b2ec479b339de2da2b394e1cf8c3c4ff2f10739172a717114be8747ebebbc8cd86dea1cf7a40bbc36d17e8e6c244e989c996288cc"
+      },
+      "v2": {
+        "round": 1,
+        "signature": "1d6a229db910c63a9ad8c65b2ec479b339de2da2b394e1cf8c3c4ff2f10739172a717114be8747ebebbc8cd86dea1cf7a40bbc36d17e8e6c244e989c996288cc"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    }
+  ]
+}

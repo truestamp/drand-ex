@@ -21,7 +21,13 @@ defmodule Drand.MixProject do
       test_coverage: [
         summary: [threshold: 100],
         # Drand.Native holds only the NIF stubs that the loaded library replaces.
-        ignore_modules: [Drand.Native, Drand.Test.Vectors, Drand.Test.Fixtures]
+        ignore_modules: [
+          Drand.Native,
+          Drand.Test.Vectors,
+          Drand.Test.Fixtures,
+          Drand.Test.HostileRelay,
+          Drand.Test.Curve
+        ]
       ],
       dialyzer: [
         plt_local_path: "priv/plts",
@@ -46,8 +52,16 @@ defmodule Drand.MixProject do
     [
       # Builds native/drand_nif (BLS12-381 verification over blst). Needs a Rust
       # toolchain (1.85+) and a C compiler wherever this library is compiled.
-      {:rustler, "~> 0.37", runtime: false},
-      {:req, "~> 0.5"},
+      # The crate is rustler 0.37. The Hex package is only the Mix compiler and
+      # loader, and both 0.37.x and 0.38.0 have been built and tested against
+      # that crate (0.37.0 is retired, hence 0.37.1). The range stops before
+      # 0.39 because rustler's Mix side has changed incompatibly between 0.x
+      # minor versions, and a NIF library should not take an untested one.
+      {:rustler, "~> 0.37.1 or ~> 0.38.0", runtime: false},
+      # Req 0.5 and 0.6.0 decompress response bodies by default (a
+      # decompression bomb), and :request_timeout arrived in 0.7.0. Drand.HTTP
+      # forces its own body handling, but 0.7 is the floor it is tested on.
+      {:req, "~> 0.7"},
       {:plug, "~> 1.16", only: :test},
       {:stream_data, "~> 1.1", only: [:dev, :test]},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},
@@ -57,7 +71,9 @@ defmodule Drand.MixProject do
     ]
   end
 
-  # `mix check` runs every gate that CI runs, in the test environment.
+  # `mix check` runs CI's Elixir gates in the test environment. CI also checks
+  # the vector checksums, builds the docs and the Hex package, and runs the
+  # Rust checks (see .github/workflows/ci.yml).
   defp aliases do
     [
       check: [
@@ -89,8 +105,10 @@ defmodule Drand.MixProject do
         "drand" => "https://drand.love",
         "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md"
       },
-      files: ~w(lib native/drand_nif/src native/drand_nif/Cargo.toml native/drand_nif/Cargo.lock
-                mix.exs README.md CHANGELOG.md LICENSE .formatter.exs)
+      # Only what compiling the NIF needs: src/tests.rs is cfg(test) and reads
+      # test/vectors, which is not shipped. List any new source file here.
+      files: ~w(lib native/drand_nif/src/lib.rs native/drand_nif/Cargo.toml
+                native/drand_nif/Cargo.lock mix.exs README.md CHANGELOG.md LICENSE .formatter.exs)
     ]
   end
 

@@ -98,6 +98,28 @@ defmodule Drand.Chains do
   def testnet_default, do: @testnet_default
 
   @doc """
+  The pinned chain info whose chain hash is `hash` (32 raw bytes), if it is
+  one of the chains above.
+
+      iex> {:ok, info} = Drand.Chains.by_hash(Drand.Chains.quicknet().chain_hash)
+      iex> info.beacon_id
+      "quicknet"
+
+      iex> Drand.Chains.by_hash(<<0::256>>)
+      :error
+  """
+  @spec by_hash(binary()) :: {:ok, ChainInfo.t()} | :error
+  def by_hash(hash) do
+    case Enum.find(
+           [@quicknet, @default, @testnet_quicknet, @testnet_default],
+           &(&1.chain_hash == hash)
+         ) do
+      nil -> :error
+      info -> {:ok, info}
+    end
+  end
+
+  @doc """
   The public mainnet relays, in the order a client tries them: the three
   drand.sh relays over v2, then Cloudflare over v1.
   """

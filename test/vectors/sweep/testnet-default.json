@@ -1,0 +1,430 @@
+{
+  "name": "testnet-default",
+  "beacon_id": "default",
+  "chain_hash": "84b2234fb34e835dccd048255d7ad3194b81af7d978c3bf157e3469592ae4e02",
+  "captured": "2026-11-29",
+  "info": {
+    "v1": {
+      "genesis_time": 1590445175,
+      "groupHash": "4dd408e5fdff9323c76a9b6f087ba8fdc5a6da907bd9217d9d10f2287d081957",
+      "hash": "84b2234fb34e835dccd048255d7ad3194b81af7d978c3bf157e3469592ae4e02",
+      "metadata": {
+        "beaconID": "default"
+      },
+      "period": 25,
+      "public_key": "922a2e93828ff83345bae533f5172669a26c02dc76d6bf59c80892e12ab1455c229211886f35bb56af6d5bea981024df",
+      "schemeID": "pedersen-bls-chained"
+    },
+    "v2": {
+      "beacon_id": "default",
+      "chain_hash": "84b2234fb34e835dccd048255d7ad3194b81af7d978c3bf157e3469592ae4e02",
+      "genesis_seed": "4dd408e5fdff9323c76a9b6f087ba8fdc5a6da907bd9217d9d10f2287d081957",
+      "genesis_time": 1590445175,
+      "period": 25,
+      "public_key": "922a2e93828ff83345bae533f5172669a26c02dc76d6bf59c80892e12ab1455c229211886f35bb56af6d5bea981024df",
+      "scheme": "pedersen-bls-chained"
+    }
+  },
+  "consecutive_run_start": 1966559,
+  "rounds": [
+    {
+      "round": 1,
+      "v1": {
+        "previous_signature": "4dd408e5fdff9323c76a9b6f087ba8fdc5a6da907bd9217d9d10f2287d081957",
+        "randomness": "5d0185853427485bdf78501d3f39b0fda800a33cbc91936e5c6aa451319bc7ae",
+        "round": 1,
+        "signature": "ac44ef42127214fca4d122a1811b73d9360c9d152a2852b1a48f6bb52d94601295aa6324331840a448bf109406fadaab00950a131c45c99ecb3247bd1b674acba7f3bdebe77f936eaa85e27684bf77c89b0e096263e251be427425be9c7f0aca"
+      },
+      "v2": {
+        "previous_signature": "4dd408e5fdff9323c76a9b6f087ba8fdc5a6da907bd9217d9d10f2287d081957",
+        "round": 1,
+        "signature": "ac44ef42127214fca4d122a1811b73d9360c9d152a2852b1a48f6bb52d94601295aa6324331840a448bf109406fadaab00950a131c45c99ecb3247bd1b674acba7f3bdebe77f936eaa85e27684bf77c89b0e096263e251be427425be9c7f0aca"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 2,
+      "v1": {
+        "previous_signature": "ac44ef42127214fca4d122a1811b73d9360c9d152a2852b1a48f6bb52d94601295aa6324331840a448bf109406fadaab00950a131c45c99ecb3247bd1b674acba7f3bdebe77f936eaa85e27684bf77c89b0e096263e251be427425be9c7f0aca",
+        "randomness": "8217a10689212286ef1b28dfcdeb7f639db7f5921108f42d4772eb0c102af285",
+        "round": 2,
+        "signature": "98ac51f4e3de814c4e05589b74e6ae1f36597be008406ddbaab71b534722af8d48d1df32da603d85eec8b4cdebda36f60904f283f3fb0409b2701297a0034aa5e5e04c6116d2d308877e7690f319f5725fc37fc87db605a97331fad913410427"
+      },
+      "v2": {
+        "previous_signature": "ac44ef42127214fca4d122a1811b73d9360c9d152a2852b1a48f6bb52d94601295aa6324331840a448bf109406fadaab00950a131c45c99ecb3247bd1b674acba7f3bdebe77f936eaa85e27684bf77c89b0e096263e251be427425be9c7f0aca",
+        "round": 2,
+        "signature": "98ac51f4e3de814c4e05589b74e6ae1f36597be008406ddbaab71b534722af8d48d1df32da603d85eec8b4cdebda36f60904f283f3fb0409b2701297a0034aa5e5e04c6116d2d308877e7690f319f5725fc37fc87db605a97331fad913410427"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 3,
+      "v1": {
+        "previous_signature": "98ac51f4e3de814c4e05589b74e6ae1f36597be008406ddbaab71b534722af8d48d1df32da603d85eec8b4cdebda36f60904f283f3fb0409b2701297a0034aa5e5e04c6116d2d308877e7690f319f5725fc37fc87db605a97331fad913410427",
+        "randomness": "5b8fff6081557b944d7ef02dd46c3d94036005696148c5f1dd60e633ca09bdc7",
+        "round": 3,
+        "signature": "a3db68b59e97bd54c7d4b40e9d7dc1484aaa3294670fa9e49a2c2eb6826d0bcfedb654c0c4670c8feb805129aae0410e0cf3f591a900fa283b869a367a34ee70705a0609b96d1cfa970f681ea8121ec4a21faf1ffb29a9957351157bc707a669"
+      },
+      "v2": {
+        "previous_signature": "98ac51f4e3de814c4e05589b74e6ae1f36597be008406ddbaab71b534722af8d48d1df32da603d85eec8b4cdebda36f60904f283f3fb0409b2701297a0034aa5e5e04c6116d2d308877e7690f319f5725fc37fc87db605a97331fad913410427",
+        "round": 3,
+        "signature": "a3db68b59e97bd54c7d4b40e9d7dc1484aaa3294670fa9e49a2c2eb6826d0bcfedb654c0c4670c8feb805129aae0410e0cf3f591a900fa283b869a367a34ee70705a0609b96d1cfa970f681ea8121ec4a21faf1ffb29a9957351157bc707a669"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1000,
+      "v1": {
+        "previous_signature": "96fd616c074b0d318c1257e2f80fede9f26b10b8dc06723d88c22daa4bea5305b63f55586bfbbb3d11e612d6327e6c0e1593a5e695b2a8f12b27bfdc079ae896db140623ef6f541ab17e175cd2106cc4f82c1815795d403411fd439c7d834460",
+        "randomness": "84654afe7dd28fc0f0d8c9beda2211b44e562b704e72f45635da3ed0a3fa5c6d",
+        "round": 1000,
+        "signature": "89b2fd13176a3a7a6f89267be2740390d69385d73d8b800adbcb008507c66edb456419f7d604d2ad6560a126c1ce6155122998cb317e5fc6aa7ef6484e4db6aa79ff58b899f7181f2dd78384550f62a8a5dde99e5dba1db14ec13a0ba327996d"
+      },
+      "v2": {
+        "previous_signature": "96fd616c074b0d318c1257e2f80fede9f26b10b8dc06723d88c22daa4bea5305b63f55586bfbbb3d11e612d6327e6c0e1593a5e695b2a8f12b27bfdc079ae896db140623ef6f541ab17e175cd2106cc4f82c1815795d403411fd439c7d834460",
+        "round": 1000,
+        "signature": "89b2fd13176a3a7a6f89267be2740390d69385d73d8b800adbcb008507c66edb456419f7d604d2ad6560a126c1ce6155122998cb317e5fc6aa7ef6484e4db6aa79ff58b899f7181f2dd78384550f62a8a5dde99e5dba1db14ec13a0ba327996d"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1000000,
+      "v1": {
+        "previous_signature": "b4d915622e754460e59206ddaee352b382a2a6e0fef6387de0ffcbd7344e4ba1a13cbd539271e6eb4f5105ae2c3fe16b184e3eaea3e851d0f1c242784efb0633ee6b638cb5ee439130deca0572e6acab74b86649ad2beff7dd9ec55d217eeb0a",
+        "randomness": "5d236219563f7826df4973b960c7712d4d4a641a3f6a7bbe09b3bc75e72a71ae",
+        "round": 1000000,
+        "signature": "90e30550d4fdd0fc79c26a28745b5eeede5cc7ceeeb372303b2ae85eac23f0d95d34623dc76d1762bbeff8e10b92c670174c6fe2d07d7b6ddc62b638d4ba681f16bca2d6d6b001a74608d448c8e6674413dc3efbbff02713d1c52da6aa0238f2"
+      },
+      "v2": {
+        "previous_signature": "b4d915622e754460e59206ddaee352b382a2a6e0fef6387de0ffcbd7344e4ba1a13cbd539271e6eb4f5105ae2c3fe16b184e3eaea3e851d0f1c242784efb0633ee6b638cb5ee439130deca0572e6acab74b86649ad2beff7dd9ec55d217eeb0a",
+        "round": 1000000,
+        "signature": "90e30550d4fdd0fc79c26a28745b5eeede5cc7ceeeb372303b2ae85eac23f0d95d34623dc76d1762bbeff8e10b92c670174c6fe2d07d7b6ddc62b638d4ba681f16bca2d6d6b001a74608d448c8e6674413dc3efbbff02713d1c52da6aa0238f2"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1406436,
+      "v1": {
+        "previous_signature": "9371deb1fa34f9b739849c6d79b3aeb2705fb24dbeef2b387f5609dfdaca2057ed2bf84aba6580f7fde990ac01afac2d138e68ba1a55e85d50f544d16c3fe5a1be9339851f37113621f4b13db0b777a77714c8c705ab0198c1c6c2cddfd2ac77",
+        "randomness": "a63fc436a344d8ee859fc6523ce8dfc6435ee0abaf64cbd8eb85e1f2bce803aa",
+        "round": 1406436,
+        "signature": "addaf042a780cda6dafccc3446b60d2da13ad806bed30280e9763241a28b043ac2d43ebedcf64b078edf41f874effd83056af1df93334ed73877e27b0d01997f383565b05be81c88d621f70c8b113f40f6a60c4231b7ef4ba6008955c2a8e2b7"
+      },
+      "v2": {
+        "previous_signature": "9371deb1fa34f9b739849c6d79b3aeb2705fb24dbeef2b387f5609dfdaca2057ed2bf84aba6580f7fde990ac01afac2d138e68ba1a55e85d50f544d16c3fe5a1be9339851f37113621f4b13db0b777a77714c8c705ab0198c1c6c2cddfd2ac77",
+        "round": 1406436,
+        "signature": "addaf042a780cda6dafccc3446b60d2da13ad806bed30280e9763241a28b043ac2d43ebedcf64b078edf41f874effd83056af1df93334ed73877e27b0d01997f383565b05be81c88d621f70c8b113f40f6a60c4231b7ef4ba6008955c2a8e2b7"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1966559,
+      "v1": {
+        "previous_signature": "8644c3fa4233a1df944f8ff2b5b6e840c899f10ac2160d221a2e0863f172148127c2c77ff1a33f72d235c863295dace300bbed04b5e97b1864a06bd5f733c824dc45a9a9c46aefc34c731c42740631a958e2a44eb4cda2cef9e800c7be5872eb",
+        "randomness": "024df53c48db3e1c8c1b72c7b3a543896f7674f642d63801fc064d8ee7d72a25",
+        "round": 1966559,
+        "signature": "a1ff04297345de6267c12827d05634f50b2c86cd7cb855b1d65a769a3f5e61a6750cd535d8c653aff157aaab0cddcb2015b6de9e651dbeff9ba6247720f2959d17b40c375ea7a325b343498ecf8c8dbde80f3d092229a50923a10aa71de933e3"
+      },
+      "v2": {
+        "previous_signature": "8644c3fa4233a1df944f8ff2b5b6e840c899f10ac2160d221a2e0863f172148127c2c77ff1a33f72d235c863295dace300bbed04b5e97b1864a06bd5f733c824dc45a9a9c46aefc34c731c42740631a958e2a44eb4cda2cef9e800c7be5872eb",
+        "round": 1966559,
+        "signature": "a1ff04297345de6267c12827d05634f50b2c86cd7cb855b1d65a769a3f5e61a6750cd535d8c653aff157aaab0cddcb2015b6de9e651dbeff9ba6247720f2959d17b40c375ea7a325b343498ecf8c8dbde80f3d092229a50923a10aa71de933e3"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1966560,
+      "v1": {
+        "previous_signature": "a1ff04297345de6267c12827d05634f50b2c86cd7cb855b1d65a769a3f5e61a6750cd535d8c653aff157aaab0cddcb2015b6de9e651dbeff9ba6247720f2959d17b40c375ea7a325b343498ecf8c8dbde80f3d092229a50923a10aa71de933e3",
+        "randomness": "d83b605307dc83a7f167657e9ddb7a34ec790fbc9bb3e7e7b2b7573cf076b79b",
+        "round": 1966560,
+        "signature": "b16abfb2c9c86bfc89b72dfb85be34f3fd02614fe5b595438ea72076684499e0dea0774c853e052c331e029d4bafeba2160a4fa669533fa23f80a3fec0ef4dedcfdfdace13b037832444ef90e2103a87331609df23d82c49313d65571b325919"
+      },
+      "v2": {
+        "previous_signature": "a1ff04297345de6267c12827d05634f50b2c86cd7cb855b1d65a769a3f5e61a6750cd535d8c653aff157aaab0cddcb2015b6de9e651dbeff9ba6247720f2959d17b40c375ea7a325b343498ecf8c8dbde80f3d092229a50923a10aa71de933e3",
+        "round": 1966560,
+        "signature": "b16abfb2c9c86bfc89b72dfb85be34f3fd02614fe5b595438ea72076684499e0dea0774c853e052c331e029d4bafeba2160a4fa669533fa23f80a3fec0ef4dedcfdfdace13b037832444ef90e2103a87331609df23d82c49313d65571b325919"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1966561,
+      "v1": {
+        "previous_signature": "b16abfb2c9c86bfc89b72dfb85be34f3fd02614fe5b595438ea72076684499e0dea0774c853e052c331e029d4bafeba2160a4fa669533fa23f80a3fec0ef4dedcfdfdace13b037832444ef90e2103a87331609df23d82c49313d65571b325919",
+        "randomness": "6a73c762075f093c36522425fa9ee86cfde7acdfe023c41936d4b1bae7fef7f1",
+        "round": 1966561,
+        "signature": "b3ca2767d692ff80429a44890e372ddb01e508088bdf5bc88e94017b850e9bad5003edc08b9f0968d0c22b4217526d9a097ad24eaa69da37f046be62daffd21d2502fdb5f45b10c0dabdfca45e20006696de4119d725841f36071c39c9f91d8f"
+      },
+      "v2": {
+        "previous_signature": "b16abfb2c9c86bfc89b72dfb85be34f3fd02614fe5b595438ea72076684499e0dea0774c853e052c331e029d4bafeba2160a4fa669533fa23f80a3fec0ef4dedcfdfdace13b037832444ef90e2103a87331609df23d82c49313d65571b325919",
+        "round": 1966561,
+        "signature": "b3ca2767d692ff80429a44890e372ddb01e508088bdf5bc88e94017b850e9bad5003edc08b9f0968d0c22b4217526d9a097ad24eaa69da37f046be62daffd21d2502fdb5f45b10c0dabdfca45e20006696de4119d725841f36071c39c9f91d8f"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1966562,
+      "v1": {
+        "previous_signature": "b3ca2767d692ff80429a44890e372ddb01e508088bdf5bc88e94017b850e9bad5003edc08b9f0968d0c22b4217526d9a097ad24eaa69da37f046be62daffd21d2502fdb5f45b10c0dabdfca45e20006696de4119d725841f36071c39c9f91d8f",
+        "randomness": "8fe354375f5507d84178e6d93a35d59560d9fa31776455b3435efe0c02719468",
+        "round": 1966562,
+        "signature": "ad4777844d4084f025645d1dfb4204c205968ca140a74b422f777c39a804f8e02769453d946d60b7687c8c6eb7efb33d166803e2037bfcf8307654a77f8893432f63edd10f9d715f9fa76cdc6cd3d393f1081a94e9ae54d73ed8401e47a45712"
+      },
+      "v2": {
+        "previous_signature": "b3ca2767d692ff80429a44890e372ddb01e508088bdf5bc88e94017b850e9bad5003edc08b9f0968d0c22b4217526d9a097ad24eaa69da37f046be62daffd21d2502fdb5f45b10c0dabdfca45e20006696de4119d725841f36071c39c9f91d8f",
+        "round": 1966562,
+        "signature": "ad4777844d4084f025645d1dfb4204c205968ca140a74b422f777c39a804f8e02769453d946d60b7687c8c6eb7efb33d166803e2037bfcf8307654a77f8893432f63edd10f9d715f9fa76cdc6cd3d393f1081a94e9ae54d73ed8401e47a45712"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1966563,
+      "v1": {
+        "previous_signature": "ad4777844d4084f025645d1dfb4204c205968ca140a74b422f777c39a804f8e02769453d946d60b7687c8c6eb7efb33d166803e2037bfcf8307654a77f8893432f63edd10f9d715f9fa76cdc6cd3d393f1081a94e9ae54d73ed8401e47a45712",
+        "randomness": "af6db9d57640723cdb374cf8dd5afa5fff983867e1d238a334def452fa525ade",
+        "round": 1966563,
+        "signature": "86ade453c08362fab6a2b3b83e6671470ddfe3e0df39ce0da060ddc698c519435e107e37ac64fa1d0b0d20fcfdffb5da08831a5eda9b267d639c3776175730df4cce59d6945aabec04db90a34544b62d0b9cce43c198a385eaa4992861d78d85"
+      },
+      "v2": {
+        "previous_signature": "ad4777844d4084f025645d1dfb4204c205968ca140a74b422f777c39a804f8e02769453d946d60b7687c8c6eb7efb33d166803e2037bfcf8307654a77f8893432f63edd10f9d715f9fa76cdc6cd3d393f1081a94e9ae54d73ed8401e47a45712",
+        "round": 1966563,
+        "signature": "86ade453c08362fab6a2b3b83e6671470ddfe3e0df39ce0da060ddc698c519435e107e37ac64fa1d0b0d20fcfdffb5da08831a5eda9b267d639c3776175730df4cce59d6945aabec04db90a34544b62d0b9cce43c198a385eaa4992861d78d85"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1966564,
+      "v1": {
+        "previous_signature": "86ade453c08362fab6a2b3b83e6671470ddfe3e0df39ce0da060ddc698c519435e107e37ac64fa1d0b0d20fcfdffb5da08831a5eda9b267d639c3776175730df4cce59d6945aabec04db90a34544b62d0b9cce43c198a385eaa4992861d78d85",
+        "randomness": "cff4e6a9cb8c8cf5f0bfdb634e8c8ee5f476d3e7c3ee06bf410ae4e63dcb3171",
+        "round": 1966564,
+        "signature": "ae0071d861789abb9b007fc31624d39c5e2e4ee35755b15a28e30f8ea15f6c3723bc8b33d7c31a2f2d330df2d33e794d092bea47489ed73e3329b5593bee8341dcf0909ff7fc7bd7f3c4f9bef0cefe4b70e843dbef36ac084abc26934c967375"
+      },
+      "v2": {
+        "previous_signature": "86ade453c08362fab6a2b3b83e6671470ddfe3e0df39ce0da060ddc698c519435e107e37ac64fa1d0b0d20fcfdffb5da08831a5eda9b267d639c3776175730df4cce59d6945aabec04db90a34544b62d0b9cce43c198a385eaa4992861d78d85",
+        "round": 1966564,
+        "signature": "ae0071d861789abb9b007fc31624d39c5e2e4ee35755b15a28e30f8ea15f6c3723bc8b33d7c31a2f2d330df2d33e794d092bea47489ed73e3329b5593bee8341dcf0909ff7fc7bd7f3c4f9bef0cefe4b70e843dbef36ac084abc26934c967375"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1966565,
+      "v1": {
+        "previous_signature": "ae0071d861789abb9b007fc31624d39c5e2e4ee35755b15a28e30f8ea15f6c3723bc8b33d7c31a2f2d330df2d33e794d092bea47489ed73e3329b5593bee8341dcf0909ff7fc7bd7f3c4f9bef0cefe4b70e843dbef36ac084abc26934c967375",
+        "randomness": "97bbc04e778c8ecbccaf9abdf1d1d9a8a4f3b2e9472c3da7023142b1fba33997",
+        "round": 1966565,
+        "signature": "934e6d5be1cabe859530cbe41f68928b39676a9d487b107944ad7a4e8baf19c109039b60edb0eaa2ee6c5efd66c364280d0a4951f0f14e11bead41af67f2c2da74cc2da6c92779e2237166688f3a3fb9c1848a1889884f96476578786d21e571"
+      },
+      "v2": {
+        "previous_signature": "ae0071d861789abb9b007fc31624d39c5e2e4ee35755b15a28e30f8ea15f6c3723bc8b33d7c31a2f2d330df2d33e794d092bea47489ed73e3329b5593bee8341dcf0909ff7fc7bd7f3c4f9bef0cefe4b70e843dbef36ac084abc26934c967375",
+        "round": 1966565,
+        "signature": "934e6d5be1cabe859530cbe41f68928b39676a9d487b107944ad7a4e8baf19c109039b60edb0eaa2ee6c5efd66c364280d0a4951f0f14e11bead41af67f2c2da74cc2da6c92779e2237166688f3a3fb9c1848a1889884f96476578786d21e571"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1966566,
+      "v1": {
+        "previous_signature": "934e6d5be1cabe859530cbe41f68928b39676a9d487b107944ad7a4e8baf19c109039b60edb0eaa2ee6c5efd66c364280d0a4951f0f14e11bead41af67f2c2da74cc2da6c92779e2237166688f3a3fb9c1848a1889884f96476578786d21e571",
+        "randomness": "0e60f9a05eb4b6528fcfb8fdda7ef1d5c3bda81a0d67e3b281f04a49c0944ac4",
+        "round": 1966566,
+        "signature": "922e9d8ce1e2472df7b22477cc6f44c66b1bbe81fb77fc165eb74ad2fd79a221b92d9de2d0f7cc5b79dc14b3db80af0d07eb11c6cb9acea49258f520a9497d62ff6eace23b5ae64c6501c3fea3f1725382f483f4efa17d3655c83a1b2c6f7cab"
+      },
+      "v2": {
+        "previous_signature": "934e6d5be1cabe859530cbe41f68928b39676a9d487b107944ad7a4e8baf19c109039b60edb0eaa2ee6c5efd66c364280d0a4951f0f14e11bead41af67f2c2da74cc2da6c92779e2237166688f3a3fb9c1848a1889884f96476578786d21e571",
+        "round": 1966566,
+        "signature": "922e9d8ce1e2472df7b22477cc6f44c66b1bbe81fb77fc165eb74ad2fd79a221b92d9de2d0f7cc5b79dc14b3db80af0d07eb11c6cb9acea49258f520a9497d62ff6eace23b5ae64c6501c3fea3f1725382f483f4efa17d3655c83a1b2c6f7cab"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1966567,
+      "v1": {
+        "previous_signature": "922e9d8ce1e2472df7b22477cc6f44c66b1bbe81fb77fc165eb74ad2fd79a221b92d9de2d0f7cc5b79dc14b3db80af0d07eb11c6cb9acea49258f520a9497d62ff6eace23b5ae64c6501c3fea3f1725382f483f4efa17d3655c83a1b2c6f7cab",
+        "randomness": "1bc3d1097a2e69237a74881c2d33ac9bb4a0cf32d933d5c0f481eb599f4ca6d9",
+        "round": 1966567,
+        "signature": "b4b9f099b472fabde6757673997340fc4f7ef9074378eb70889cbf580a937e9cb6fdea028d14df48b4198431cc8a5a950667ab1a630c87ca1e8d9efc22549db914230ba853a2bc4dc5f9d906e9f3ff24b23bfd6cf8d652dbfb73cc5f5a27791e"
+      },
+      "v2": {
+        "previous_signature": "922e9d8ce1e2472df7b22477cc6f44c66b1bbe81fb77fc165eb74ad2fd79a221b92d9de2d0f7cc5b79dc14b3db80af0d07eb11c6cb9acea49258f520a9497d62ff6eace23b5ae64c6501c3fea3f1725382f483f4efa17d3655c83a1b2c6f7cab",
+        "round": 1966567,
+        "signature": "b4b9f099b472fabde6757673997340fc4f7ef9074378eb70889cbf580a937e9cb6fdea028d14df48b4198431cc8a5a950667ab1a630c87ca1e8d9efc22549db914230ba853a2bc4dc5f9d906e9f3ff24b23bfd6cf8d652dbfb73cc5f5a27791e"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 1966568,
+      "v1": {
+        "previous_signature": "b4b9f099b472fabde6757673997340fc4f7ef9074378eb70889cbf580a937e9cb6fdea028d14df48b4198431cc8a5a950667ab1a630c87ca1e8d9efc22549db914230ba853a2bc4dc5f9d906e9f3ff24b23bfd6cf8d652dbfb73cc5f5a27791e",
+        "randomness": "7ce2cf1b14e7247d7e02231f3e54790a6c3c5f3557f6be149aecc1a7958401db",
+        "round": 1966568,
+        "signature": "8e74ae4257c8935f4d3d1155040087a4db92fbf0815871391d9122b2ed181fc8828fa174967a5b84cd7dc5af3aecf73e0fb7bedd3cf739f752ecf5f41385d67b2f2203a2b20928105b1009d953ad2fb7660c467b05887f50f21273fa9e2e99dd"
+      },
+      "v2": {
+        "previous_signature": "b4b9f099b472fabde6757673997340fc4f7ef9074378eb70889cbf580a937e9cb6fdea028d14df48b4198431cc8a5a950667ab1a630c87ca1e8d9efc22549db914230ba853a2bc4dc5f9d906e9f3ff24b23bfd6cf8d652dbfb73cc5f5a27791e",
+        "round": 1966568,
+        "signature": "8e74ae4257c8935f4d3d1155040087a4db92fbf0815871391d9122b2ed181fc8828fa174967a5b84cd7dc5af3aecf73e0fb7bedd3cf739f752ecf5f41385d67b2f2203a2b20928105b1009d953ad2fb7660c467b05887f50f21273fa9e2e99dd"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 2590626,
+      "v1": {
+        "previous_signature": "adf5efeca767b4829584d67be6168b92eb8f3ba76acdbe80ab56f9c1937d62b0181fa65de9c7febc139b6d7eae56daf41070b61d66a9e5e0c504ef37cf85e9ca2b97ae17482c91062ab5252415ad69dd0935b79767c09bee08a535a8b4ad9de9",
+        "randomness": "680988b44ae2c578d0df3267579ca32014dc991aa48e02e71c0f636841e75b93",
+        "round": 2590626,
+        "signature": "a93cb10a55ab4265730285aaf4b4cf6d3768297e2a9080d72b09b1b3178f4329138b334e842ef6b9a70f9c4bef814ef8038b416cc76dbd664a78975f3686db4175e3a3c736b825acf775476daf48ac6a8b704efa17cb91bb5edb25fe98e9d0fd"
+      },
+      "v2": {
+        "previous_signature": "adf5efeca767b4829584d67be6168b92eb8f3ba76acdbe80ab56f9c1937d62b0181fa65de9c7febc139b6d7eae56daf41070b61d66a9e5e0c504ef37cf85e9ca2b97ae17482c91062ab5252415ad69dd0935b79767c09bee08a535a8b4ad9de9",
+        "round": 2590626,
+        "signature": "a93cb10a55ab4265730285aaf4b4cf6d3768297e2a9080d72b09b1b3178f4329138b334e842ef6b9a70f9c4bef814ef8038b416cc76dbd664a78975f3686db4175e3a3c736b825acf775476daf48ac6a8b704efa17cb91bb5edb25fe98e9d0fd"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 4874760,
+      "v1": {
+        "previous_signature": "8b25492343278de377881ebc18bea5ce26c91d7e5c6f4c12496034e90ed4f5b035d9dde9d8953f1530187c756001e1bd13169e508697aece36f2045dc2f0cd7488a6f021e2bdc50846b9ba653551e21d65a1621b5dff7379539727ef866ca78a",
+        "randomness": "475c81d3487b34a4d52dc354a900900e2bfb6c58d2921e893d6879a134086d88",
+        "round": 4874760,
+        "signature": "b1426de959bb66db740ce858fb78ff6c272c79bb94877fa44d813a013a28dbb55237e5f16c5ac288254ea25924ebaa150bce795122e580779b70c5725d2056d38dc35a08335afeafafa315addcf2626a8accbef46d3e0b574f79c0edd9d453ed"
+      },
+      "v2": {
+        "previous_signature": "8b25492343278de377881ebc18bea5ce26c91d7e5c6f4c12496034e90ed4f5b035d9dde9d8953f1530187c756001e1bd13169e508697aece36f2045dc2f0cd7488a6f021e2bdc50846b9ba653551e21d65a1621b5dff7379539727ef866ca78a",
+        "round": 4874760,
+        "signature": "b1426de959bb66db740ce858fb78ff6c272c79bb94877fa44d813a013a28dbb55237e5f16c5ac288254ea25924ebaa150bce795122e580779b70c5725d2056d38dc35a08335afeafafa315addcf2626a8accbef46d3e0b574f79c0edd9d453ed"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    },
+    {
+      "round": 5965978,
+      "v1": {
+        "previous_signature": "97682aa615aa075e16b6ee5eb6ea8bb44231c1fc61c1a54ecb689dfb228ce356778efbac60815d05d113d1ce911ac6310611b464c0d0097f5a3281372f1ba9f791ab110187ee289e7dcb6427d022414fe89f6adc99618d6915a27d0544464ff5",
+        "randomness": "c4e5cfa940efe87af5a29398dfbfa3fe5f55e6cde61bdbf6d8b23e6781781859",
+        "round": 5965978,
+        "signature": "b549981869d7f8c9066dac45368f85143e6b0ea5fd2a25c12c962bbd33fdfda61b9f0a7ff770900e89b20e456501b417044afc76a34d7372abd1e7732b5cdf557700b331789071740f4c0d144f6715baf585daf440f093d40ae6e271ffe07748"
+      },
+      "v2": {
+        "previous_signature": "97682aa615aa075e16b6ee5eb6ea8bb44231c1fc61c1a54ecb689dfb228ce356778efbac60815d05d113d1ce911ac6310611b464c0d0097f5a3281372f1ba9f791ab110187ee289e7dcb6427d022414fe89f6adc99618d6915a27d0544464ff5",
+        "round": 5965978,
+        "signature": "b549981869d7f8c9066dac45368f85143e6b0ea5fd2a25c12c962bbd33fdfda61b9f0a7ff770900e89b20e456501b417044afc76a34d7372abd1e7732b5cdf557700b331789071740f4c0d144f6715baf585daf440f093d40ae6e271ffe07748"
+      },
+      "sources": [
+        "pl-eu.testnet.drand.sh v1",
+        "pl-eu.testnet.drand.sh v2",
+        "pl-us.testnet.drand.sh v1",
+        "pl-us.testnet.drand.sh v2",
+        "testnet-api.drand.cloudflare.com v1"
+      ]
+    }
+  ]
+}

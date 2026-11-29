@@ -6,6 +6,7 @@ edition = "2024"
 # resolver picks dependency versions that support it.
 rust-version = "1.85"
 publish = false
+license = "Apache-2.0"
 
 [lib]
 name = "drand_nif"
@@ -15,9 +16,38 @@ crate-type = ["cdylib"]
 [dependencies]
 # Supranational's BLS12-381: audited (NCC Group, 2021), under formal
 # verification by Galois, and used by Ethereum consensus clients.
-blst = "0.3.17"
+#
+# portable: without it, blst's build script checks the CPU of the machine
+# that compiles the crate and, on an x86_64 host with ADX, assembles only the
+# mulx/adcx/adox code. The NIF then dies with SIGILL, taking the whole BEAM
+# node down, on any x86_64 CPU or VM without ADX (older Intel and AMD parts,
+# QEMU's default CPU models). With it, blst carries both code paths and picks
+# one at run time, so a NIF built on CI or a Docker builder runs anywhere.
+# On aarch64 it only stops blst using the CPU's SHA-256 instructions, which
+# costs about 2% per verify (Apple M3 Max: 534 to 548 microseconds).
+#
+# no-threads: by default blst starts a pool of one thread per CPU inside the
+# BEAM on the first verify (measured: 48 to 64 OS threads on a 16-core Mac),
+# and splits each verify across the calling thread and a pool thread behind
+# a process-wide mutex. That makes a lone verify faster (median 547 instead
+# of 715 microseconds), but every verify then occupies two cores while the
+# BEAM counts one dirty scheduler, and under load the gain is gone: with 16
+# and 64 concurrent callers throughput was 16.8k and 16.9k verifies/s with
+# the pool, 16.1k and 17.5k without. With no-threads all the work runs on the
+# calling dirty CPU scheduler thread, so the BEAM's scheduler limits hold, no
+# threads exist that the VM does not know about, and a panic unwinds on the
+# thread where Rustler catches it. 0.2 ms per verify is noise next to a relay
+# round trip.
+blst = { version = "0.3.17", features = ["portable", "no-threads"] }
 rustler = "0.37"
 
+[dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
+serde_json = "1"
+
+# Keep panic = "unwind" (the default) in every profile. Rustler turns a panic
+# into an `ErlangError` (:nif_panicked) only by unwinding; with "abort" any
+# panic in the NIF would kill the whole BEAM node.
 [profile.release]
 lto = true
 codegen-units = 1

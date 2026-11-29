@@ -14,12 +14,27 @@ defmodule Drand.Client do
   - `:chain` - a `Drand.ChainInfo`, typically pinned in code (see
     `Drand.Chains`). No request is made.
   - `:chain_hash` - a chain hash pinned in code (32 bytes or 64 hex
-    characters). `new/1` fetches the chain info from the relays and accepts it
-    only if it hashes to this value.
+    characters). For one of the chains in `Drand.Chains`, `new/1` uses that
+    pinned info and makes no request. For any other chain it fetches the
+    chain info from the relays and accepts it only if it hashes to this
+    value.
+
+  The chain hash does not cover the chain's scheme, so for a chain that is not
+  in `Drand.Chains` a relay could name another scheme of the same group; that
+  stops rounds verifying but cannot make a forged round verify. Pin the whole
+  chain info with `:chain` where that matters.
+
+  Either way, the chain's scheme must be one this library verifies (see
+  `Drand.Scheme`); `new/1` returns `{:error, {:unsupported_scheme, id}}` for
+  any other, such as `evmnet`'s.
   """
 
-  alias Drand.{ChainInfo, Chains, Relay}
+  alias Drand.{ChainInfo, Chains, Relay, Scheme, Transport}
 
+  # :transport_opts is where credentials go (an authorization header, a proxy
+  # password, a custom transport's API key), so it is never printed: not by
+  # inspect/2, and so not in logs or crash reports that show a client.
+  @derive {Inspect, except: [:transport_opts]}
   @enforce_keys [:chain, :relays]
   defstruct [:chain, :relays, transport: Drand.HTTP, transport_opts: []]
 
@@ -47,7 +62,8 @@ defmodule Drand.Client do
     `Drand.Relay` structs. Defaults to `Drand.Chains.mainnet_relays/0`.
   - `:transport` - a `Drand.Transport` module (default `Drand.HTTP`)
   - `:transport_opts` - passed to every transport call, such as
-    `[req_options: [receive_timeout: 2_000]]` for `Drand.HTTP`
+    `[timeout: 5_000, req_options: [receive_timeout: 2_000]]` for
+    `Drand.HTTP`. They may hold credentials, so `inspect/2` leaves them out.
 
   ## Examples
 
@@ -86,6 +102,11 @@ defmodule Drand.Client do
   # Calls the transport for each relay in order until `fun` accepts a body.
   # Returns the first `{:ok, value}`, or every relay's error. Takes any client
   # struct, including the one new/1 uses before it has chain info.
+  #
+  # Whatever the transport or `fun` does, it fails only the relay at hand: a
+  # raise, throw or exit, or a result outside the transport contract, becomes
+  # that relay's error and the next relay is tried. Each relay's reason is
+  # bounded in size, since the list ends up in logs and Watcher messages.
   @spec first_ok(
           %__MODULE__{},
           (Relay.t() -> String.t()),
@@ -95,11 +116,11 @@ defmodule Drand.Client do
   def first_ok(%__MODULE__{} = client, url_fun, fun) do
     client.relays
     |> Enum.reduce_while([], fn relay, errors ->
-      with {:ok, body} <- client.transport.get(url_fun.(relay), client.transport_opts),
-           {:ok, value} <- fun.(body) do
+      with {:ok, body} <- call(client, url_fun.(relay)),
+           {:ok, value} <- accept(fun, body) do
         {:halt, {:ok, value}}
       else
-        {:error, reason} -> {:cont, [{relay.url, reason} | errors]}
+        {:error, reason} -> {:cont, [{relay.url, Transport.bound(reason)} | errors]}
       end
     end)
     |> case do
@@ -108,29 +129,86 @@ defmodule Drand.Client do
     end
   end
 
+  defp call(client, url) do
+    case client.transport.get(url, client.transport_opts) do
+      {:ok, body} when is_map(body) -> {:ok, body}
+      {:error, _reason} = error -> error
+      other -> {:error, {:invalid_transport_result, other}}
+    end
+  rescue
+    exception -> {:error, {:transport_raised, exception}}
+  catch
+    kind, value -> {:error, {:transport_raised, {kind, value}}}
+  end
+
+  # `fun` is this library's own parsing and verification, so a raise there is
+  # a bug (or a NIF that failed to load); it still fails only this relay.
+  defp accept(fun, body) do
+    case fun.(body) do
+      {:ok, _value} = ok -> ok
+      {:error, _reason} = error -> error
+    end
+  rescue
+    exception -> {:error, {:raised, exception}}
+  catch
+    kind, value -> {:error, {:raised, {kind, value}}}
+  end
+
   defp chain(client, opts) do
     case {Keyword.get(opts, :chain), Keyword.get(opts, :chain_hash)} do
-      {%ChainInfo{} = chain, _} -> ChainInfo.check_hash(chain)
-      {nil, nil} -> {:error, :missing_root_of_trust}
-      {nil, hash} -> fetch_chain(client, hash)
-      {other, _} -> {:error, {:invalid_chain, other}}
+      {%ChainInfo{} = chain, _} ->
+        with {:ok, chain} <- ChainInfo.check_hash(chain), do: supported(chain)
+
+      {nil, nil} ->
+        {:error, :missing_root_of_trust}
+
+      {nil, hash} ->
+        fetch_chain(client, hash)
+
+      {other, _} ->
+        {:error, {:invalid_chain, other}}
     end
   end
 
   defp fetch_chain(client, hash) do
     with {:ok, pinned} <- decode_hash(hash) do
-      hex = Base.encode16(pinned, case: :lower)
-      first_ok(client, &Relay.info_url(&1, hex), &accept_info(&1, pinned))
+      case Chains.by_hash(pinned) do
+        {:ok, info} -> {:ok, info}
+        :error -> fetch_info(client, pinned)
+      end
     end
+  end
+
+  defp fetch_info(client, pinned) do
+    hex = Base.encode16(pinned, case: :lower)
+
+    client
+    |> first_ok(&Relay.info_url(&1, hex), &accept_info(&1, pinned))
+    |> unanimous_scheme()
   end
 
   defp accept_info(body, pinned) do
     case ChainInfo.from_map(body) do
-      {:ok, %ChainInfo{chain_hash: ^pinned} = info} -> {:ok, info}
+      {:ok, %ChainInfo{chain_hash: ^pinned} = info} -> supported(info)
       {:ok, %ChainInfo{chain_hash: other}} -> {:error, {:wrong_chain, other}}
       {:error, _} = error -> error
     end
   end
+
+  defp supported(%ChainInfo{scheme: id} = info) do
+    with {:ok, _scheme} <- Scheme.fetch(id), do: {:ok, info}
+  end
+
+  # The scheme is not covered by the chain hash, so each relay's claim is
+  # checked on its own, and a chain is reported unsupported only when every
+  # relay names the same unsupported scheme.
+  defp unanimous_scheme(
+         {:error, {:all_relays_failed, [{_, {:unsupported_scheme, _} = reason} | rest]}} = error
+       ) do
+    if Enum.all?(rest, &match?({_, ^reason}, &1)), do: {:error, reason}, else: error
+  end
+
+  defp unanimous_scheme(result), do: result
 
   defp decode_hash(<<_::256>> = raw), do: {:ok, raw}
 

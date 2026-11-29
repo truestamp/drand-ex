@@ -13,9 +13,11 @@ on:
 permissions:
   contents: read
 
+# Only a newer push to the same pull request cancels a run. Pushes to main
+# and the weekly run share a ref, and each should finish with a full result.
 concurrency:
-  group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   MIX_ENV: test
@@ -24,6 +26,9 @@ jobs:
   test:
     name: Test (Elixir ${{ matrix.elixir }}, OTP ${{ matrix.otp }})
     runs-on: ubuntu-24.04
+    # Well beyond what a cold run (deps, the NIF, the suite) needs: past it,
+    # something hangs, and the default limit is 6 hours.
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       # Every supported Elixir/OTP pair, from Elixir's compatibility table:
@@ -66,8 +71,10 @@ jobs:
       - run: mix test --cover --warnings-as-errors
 
   quality:
-    name: Format, Credo, Dialyzer, Clippy, audits, docs
+    name: Format, Credo, Dialyzer, audits, docs
     runs-on: ubuntu-24.04
+    # Building the Dialyzer PLT from cold is the slow part.
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -97,16 +104,124 @@ jobs:
       - run: mix hex.audit
       - run: mix deps.audit
       - run: mix dialyzer
-      - run: cargo fmt --manifest-path native/drand_nif/Cargo.toml --check
-      - run: cargo clippy --manifest-path native/drand_nif/Cargo.toml --locked -- -D warnings
       - run: cd test/vectors && sha256sum -c SHA256SUMS
       - run: MIX_ENV=dev mix docs --warnings-as-errors
-      - run: MIX_ENV=dev mix hex.build
+      # Build the Hex package, then the NIF from the package alone, so a source
+      # file missing from mix.exs's package files fails here.
+      - run: MIX_ENV=dev mix hex.build --unpack --output "$RUNNER_TEMP/package"
+      - run: cargo build --locked --release --manifest-path "$RUNNER_TEMP/package/native/drand_nif/Cargo.toml"
+
+  rust:
+    name: Rust (test, Clippy, fmt)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: native/drand_nif
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The runner image's stable toolchain, with Clippy and rustfmt.
+      - run: rustup component add clippy rustfmt && rustc --version && cargo --version
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            native/drand_nif/target
+            ~/.cargo/registry
+          key: rust-${{ runner.os }}-${{ hashFiles('native/drand_nif/Cargo.lock') }}
+
+      - run: cargo fmt --check
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      # Unit and property tests of the NIF's decoding and verification. They
+      # read the known-answer vectors in test/vectors.
+      - run: cargo test --locked
+
+  msrv:
+    name: Rust 1.85 (minimum supported)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: native/drand_nif
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Cargo.toml's rust-version, which the README promises. The release
+      # build is what Rustler compiles in an application.
+      - run: rustup toolchain install 1.85.0 --profile minimal
+      - run: cargo +1.85.0 build --locked --release
+      - run: cargo +1.85.0 test --locked
+
+  cargo-deny:
+    name: cargo-deny (advisories, licenses, bans, sources)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: native/drand_nif
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # Downloads a prebuilt binary and checks it against the action's
+      # recorded SHA-256.
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: cargo-deny@0.20.2
+
+      # Policy in native/drand_nif/deny.toml. Fetches the RustSec advisory
+      # database, so a new advisory fails the weekly run too.
+      - run: cargo deny --locked check
+
+  rust-coverage:
+    name: Rust coverage (report only)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    # Informational: the Rust tests cover the decoding and verification
+    # helpers, while the NIF entry points are exercised from Elixir, whose
+    # coverage gate is 100%. A failure here never fails the workflow.
+    continue-on-error: true
+    defaults:
+      run:
+        # bash with pipefail, so a failing cargo llvm-cov fails its step.
+        shell: bash
+        working-directory: native/drand_nif
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - run: rustup component add llvm-tools-preview
+
+      - uses: taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39 # v2.90.3
+        with:
+          tool: cargo-llvm-cov@0.9.1
+
+      - run: cargo llvm-cov --locked --summary-only | tee coverage.txt
+      - run: |
+          {
+            echo "### Rust line coverage (cargo llvm-cov)"
+            echo '```'
+            sed -n '/^Filename/,$p' coverage.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
   live:
     name: Live relays
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
+    # The suite takes about a minute; a relay that hangs must not hold the job.
+    timeout-minutes: 20
+    env:
+      # Relays known to be down, comma-separated; their tests are reported as
+      # skipped. Set it as a repository variable, and clear it once they recover.
+      DRAND_LIVE_SKIP: ${{ vars.DRAND_LIVE_SKIP }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

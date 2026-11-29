@@ -31,5 +31,42 @@ saving.
 | `testnet-default.json` | `84b2234f...ae4e02` | https://pl-us.testnet.drand.sh |
 | `testnet-quicknet-t.json` | `cc9c3984...41a9a5` | https://pl-us.testnet.drand.sh |
 
+## sweep/
+
+Captured on 2026-11-29 by a sweep of every relay in `Drand.Chains`, each
+over every API version it serves: `api`, `api2` and `api3.drand.sh` over v1
+and v2, `drand.cloudflare.com` over v1, `pl-us` and `pl-eu.testnet.drand.sh`
+over v1 and v2, and `testnet-api.drand.cloudflare.com` over v1. Bodies are
+stored exactly as the relays served them.
+
+One file per chain the relays serve:
+
+| File | Chain hash | Rounds |
+|---|---|---|
+| `mainnet-quicknet.json` | `52db9ba7...c84e971` | 19 |
+| `mainnet-default.json` | `8990e7a9...51b2ce` | 19 |
+| `mainnet-evmnet.json` | `04f1e906...6ec8c3` | 1 |
+| `testnet-quicknet-t.json` | `cc9c3984...41a9a5` | 19 |
+| `testnet-default.json` | `84b2234f...ae4e02` | 19 |
+| `testnet-evmnet-t.json` | `ddb36650...1a8da2` | 1 |
+
+Each holds the chain info in both API versions' shapes (`info.v1`,
+`info.v2`) and, for every round, its v1 and v2 bodies and `sources`: every
+relay and API version that served that round, all byte-identical. The rounds
+are 1, 2, 3, 1000 and 1,000,000, four historic rounds drawn at random (seed
+`{2026, 11, 29}`), and a run of ten consecutive rounds from
+`consecutive_run_start`. Every round was verified by this library when it
+was captured. The `evmnet` chains use BN254, which this library does not
+verify, so they carry only their info and round 1, for the unsupported-scheme
+tests.
+
+`edge-responses.json` holds the status, content type and body the relays
+returned for requests outside the normal API: round 0, -1, `0001`, the round
+after the latest, 1000 rounds ahead, 2^64-1 and 2^64, a nonexistent chain, a
+malformed or 63-character chain hash, an upper-case chain hash, `/health`,
+`/rounds/next` and the beacon-ID route. They come from `api.drand.sh` (v1
+and v2) and `drand.cloudflare.com` (v1) for quicknet, plus the testnet's
+`/rounds/next`.
+
 `SHA256SUMS` covers every vector file; check it with
 `cd test/vectors && shasum -a 256 -c SHA256SUMS`.

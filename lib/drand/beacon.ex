@@ -4,7 +4,8 @@ defmodule Drand.Beacon do
 
   `signature` is the threshold BLS signature the network produced for the
   round. `previous_signature` is the prior round's signature, present only on
-  chained schemes. `randomness` is always `SHA-256(signature)`; the v2 API no
+  chained schemes; round 1 of a chained chain carries the chain's 32-byte
+  genesis seed there instead. `randomness` is always `SHA-256(signature)`; the v2 API no
   longer sends it, so `from_map/1` derives it, and checks it when a relay does
   send one.
 
@@ -12,7 +13,10 @@ defmodule Drand.Beacon do
   `Drand.Verify.verify/2`, or fetch through `Drand.get/2` and
   `Drand.latest/2`, which verify every round they return.
 
-  Binary fields hold raw bytes, not hex.
+  Binary fields hold raw bytes, not hex. A round is an unsigned 64-bit
+  integer in drand's protocol, so `round` is in `1..2^64-1`; `from_map/1`
+  rejects anything else, and so does verification, since a larger number
+  would be signed as its value modulo 2^64 and pass for an older round.
   """
 
   alias Drand.Codec
@@ -20,8 +24,11 @@ defmodule Drand.Beacon do
   @enforce_keys [:round, :signature, :randomness]
   defstruct [:round, :signature, :randomness, previous_signature: nil]
 
+  @typedoc "A round number: drand rounds are unsigned 64-bit integers, from 1."
+  @type round :: 1..18_446_744_073_709_551_615
+
   @type t :: %__MODULE__{
-          round: pos_integer(),
+          round: round(),
           signature: binary(),
           previous_signature: binary() | nil,
           randomness: <<_::256>>
@@ -31,10 +38,13 @@ defmodule Drand.Beacon do
 
   @doc """
   Builds a beacon from a relay's JSON (v1 or v2; the round fields are the same).
+
+  The round must be an integer in `1..2^64-1`. Signature sizes depend on the
+  chain's scheme, so `Drand.Verify.verify/2` checks them, not this function.
   """
   @spec from_map(map()) :: {:ok, t()} | {:error, error()}
   def from_map(map) when is_map(map) do
-    with {:ok, round} <- Codec.pos_integer(map["round"], :round),
+    with {:ok, round} <- Codec.round(map["round"], :round),
          {:ok, signature} <- Codec.hex(map["signature"], :signature),
          {:ok, previous} <- previous_signature(map["previous_signature"]),
          randomness = randomness(signature),

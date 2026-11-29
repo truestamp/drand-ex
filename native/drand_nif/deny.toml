@@ -1,0 +1,52 @@
+# cargo-deny policy for the NIF crate. CI runs `cargo deny check` from this
+# directory; run the same locally with `cargo install --locked cargo-deny`.
+#
+# The checks cover every dependency, dev-dependencies included, on every
+# target, because all of them are compiled on the machines that build or
+# test this library.
+
+[graph]
+all-features = true
+
+[advisories]
+# The RustSec advisory database: vulnerabilities, unsound code, unmaintained
+# crates and yanked versions all fail the check.
+version = 2
+yanked = "deny"
+unmaintained = "all"
+unsound = "all"
+ignore = []
+
+[licenses]
+# This library is Apache-2.0, and the NIF is compiled into every application
+# that uses it, so only permissive licenses compatible with Apache-2.0 are
+# allowed. A crate offering a choice ("MIT OR Apache-2.0") passes if any one
+# of its options is allowed.
+version = 2
+allow = [
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "MIT",
+  "Unicode-3.0",
+  "Zlib",
+]
+confidence-threshold = 0.93
+unused-allowed-license = "allow"
+
+[bans]
+# Duplicate versions of a crate are reported but allowed: they are common in
+# dev-dependencies (syn 2 and 3 today) and cost only build time.
+multiple-versions = "warn"
+wildcards = "deny"
+allow-wildcard-paths = false
+
+[sources]
+# Only crates.io. A git or other registry dependency must be added here on
+# purpose.
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]
+allow-git = []

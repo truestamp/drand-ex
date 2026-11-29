@@ -1,0 +1,23 @@
+[package]
+name = "drand_nif"
+version = "0.1.0"
+edition = "2024"
+# The oldest toolchain this crate is tested against. With edition 2024 Cargo's
+# resolver picks dependency versions that support it.
+rust-version = "1.85"
+publish = false
+
+[lib]
+name = "drand_nif"
+path = "src/lib.rs"
+crate-type = ["cdylib"]
+
+[dependencies]
+# Supranational's BLS12-381: audited (NCC Group, 2021), under formal
+# verification by Galois, and used by Ethereum consensus clients.
+blst = "0.3.17"
+rustler = "0.37"
+
+[profile.release]
+lto = true
+codegen-units = 1

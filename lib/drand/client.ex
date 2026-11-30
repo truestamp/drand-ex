@@ -33,8 +33,10 @@ defmodule Drand.Client do
 
   # :transport_opts is where credentials go (an authorization header, a proxy
   # password, a custom transport's API key), so it is never printed: not by
-  # inspect/2, and so not in logs or crash reports that show a client.
-  @derive {Inspect, except: [:transport_opts]}
+  # inspect/2, and so not in logs or crash reports that show a client. The
+  # Inspect implementation is at the end of this file (not @derive with
+  # :except: on Elixir 1.20 with OTP 27, cover cannot instrument the derived
+  # module).
   @enforce_keys [:chain, :relays]
   defstruct [:chain, :relays, transport: Drand.HTTP, transport_opts: []]
 
@@ -243,4 +245,16 @@ defmodule Drand.Client do
   end
 
   defp transport(other), do: {:error, {:invalid_transport, other}}
+end
+
+defimpl Inspect, for: Drand.Client do
+  import Inspect.Algebra
+
+  def inspect(client, opts) do
+    fields = [chain: client.chain, relays: client.relays, transport: client.transport]
+
+    container_doc("#Drand.Client<", fields, ">", opts, fn {name, value}, opts ->
+      concat(["#{name}: ", to_doc(value, opts)])
+    end)
+  end
 end

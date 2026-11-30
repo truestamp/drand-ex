@@ -64,7 +64,10 @@ defmodule Drand.MixProject do
       # Req 0.5 and 0.6.0 decompress response bodies by default (a
       # decompression bomb), and :request_timeout arrived in 0.7.0. Drand.HTTP
       # forces its own body handling, but 0.7 is the floor it is tested on.
-      {:req, "~> 0.7"},
+      # Optional: verifying a round needs no HTTP, so an app that only calls
+      # Drand.verify/2 need not pull it in. Drand.HTTP, the default transport,
+      # exists only when Req is loaded.
+      {:req, "~> 0.7", optional: true},
       {:plug, "~> 1.16", only: :test},
       {:stream_data, "~> 1.1", only: [:dev, :test]},
       {:credo, "~> 1.7", only: [:dev, :test], runtime: false},

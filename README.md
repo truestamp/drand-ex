@@ -37,6 +37,12 @@ end
 Once published, `{:drand, "~> 0.1"}` will do. Requires Elixir 1.18+ and
 Erlang/OTP 26+.
 
+[`Req`](https://hex.pm/packages/req) is an optional dependency. Fetching rounds
+with the default transport, `Drand.HTTP`, needs it, so add `{:req, "~> 0.7"}`
+to your deps; without it `Drand.Client.new/1` needs a `:transport` of your own
+and otherwise returns `{:error, {:invalid_transport, Drand.HTTP}}`. Verifying
+rounds (`Drand.verify/2`, `Drand.Verify`) needs no HTTP at all.
+
 Signature verification is a Rust NIF over Supranational's
 [`blst`](https://github.com/supranational/blst).
 

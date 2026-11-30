@@ -72,6 +72,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `:req` is an optional dependency, and `Drand.HTTP` is compiled only when
+  `Req` is present. An app that only verifies rounds pulls in no HTTP client;
+  one that fetches with the default transport adds `{:req, "~> 0.7"}`.
 - `:rustler` is an optional dependency. To build the NIF from source as a
   dependent (a GitHub or path dependency, or `DRAND_BUILD=1`), add
   `{:rustler, "~> 0.38.0", runtime: false}` to your own deps.

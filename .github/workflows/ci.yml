@@ -59,12 +59,16 @@ jobs:
 
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
+          # priv/native holds the built NIF. It must be cached with _build:
+          # a cached _build makes Mix skip recompiling Drand.Native, and that
+          # compile is the only step that builds and copies the NIF.
           path: |
             deps
             _build
+            priv/native
             native/drand_nif/target
             ~/.cargo/registry
-          key: mix-${{ runner.os }}-${{ matrix.elixir }}-${{ matrix.otp }}-${{ hashFiles('mix.lock', 'native/drand_nif/Cargo.lock') }}
+          key: mix-v2-${{ runner.os }}-${{ matrix.elixir }}-${{ matrix.otp }}-${{ hashFiles('mix.lock', 'native/drand_nif/Cargo.lock') }}
 
       - run: mix deps.get --check-locked
       - run: mix compile --warnings-as-errors
@@ -92,9 +96,10 @@ jobs:
             deps
             _build
             priv/plts
+            priv/native
             native/drand_nif/target
             ~/.cargo/registry
-          key: quality-${{ runner.os }}-${{ steps.beam.outputs.elixir-version }}-${{ steps.beam.outputs.otp-version }}-${{ hashFiles('mix.lock', 'native/drand_nif/Cargo.lock') }}
+          key: quality-v2-${{ runner.os }}-${{ steps.beam.outputs.elixir-version }}-${{ steps.beam.outputs.otp-version }}-${{ hashFiles('mix.lock', 'native/drand_nif/Cargo.lock') }}
 
       - run: mix deps.get --check-locked
       - run: mix format --check-formatted

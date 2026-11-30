@@ -38,8 +38,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `mix test.live` covers every relay in `Drand.Chains`, every supported chain
   and both API versions where served. `DRAND_LIVE_SKIP` reports a relay known
   to be down as skipped.
-- `bench/verify.exs`, a benchmark of verification, parsing and throughput
-  (`mix run bench/verify.exs`).
+- Benchmarks under `bench/`, run with `mix run` (Benchee, a dev-only
+  dependency): `verify.exs` (each scheme, the NIF against the full path, the
+  cost of rejecting bad rounds, chained runs), `pipeline.exs` (parsing, a
+  whole `Drand.get/2` in memory and over HTTP, failover past each kind of
+  failed relay), `throughput.exs` (scaling with concurrent callers) and
+  `live.exs` (a polite latency check of each public relay).
+- `bench/burn_in.exs`: minutes of concurrent verification, fetching through
+  hostile relays on localhost and watcher churn, checking that every result
+  matches its input and that memory, RSS, processes, sockets, ETS tables and
+  atoms return to their baseline. Runs weekly in CI for three minutes.
 - `Drand.get/3` takes a `:now` option, for its future-round check.
 - `Drand.Chains.by_hash/1`, `Drand.Scheme.signature_size/1` and
   `Drand.Scheme.public_key_size/1`.

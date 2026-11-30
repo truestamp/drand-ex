@@ -1,119 +1,110 @@
-# Measures what verification costs: one beacon at a time per chain, parsing,
-# a chained run, and throughput under concurrent callers.
+# What verification costs, per scheme, and what rejecting bad input costs.
 #
 #     mix run bench/verify.exs
-#     mix run bench/verify.exs --iterations 5000 --seconds 5
+#     mix run bench/verify.exs --time 10
 #
-# It uses only the library and the captured rounds in test/vectors, so it
-# needs no network and no extra dependencies. Numbers are wall-clock times in
-# microseconds (mean, median, 99th percentile, min and max) on this machine; compare runs on the same machine only.
+# Uses the genuine rounds in test/vectors; no network. Compare runs on the
+# same machine only.
 
-{opts, _args} =
-  OptionParser.parse!(System.argv(), strict: [iterations: :integer, seconds: :integer])
+Code.require_file("support/data.exs", __DIR__)
 
-iterations = Keyword.get(opts, :iterations, 2_000)
-seconds = Keyword.get(opts, :seconds, 3)
+alias Drand.Bench.Data
+alias Drand.{Native, Scheme, Verify}
 
-alias Drand.{Beacon, Chains, ChainInfo, Verify}
+{opts, _} = OptionParser.parse!(System.argv(), strict: [time: :integer])
+time = Keyword.get(opts, :time, 3)
+config = [time: time, warmup: 1, memory_time: 0.5, print: [fast_warning: false]]
 
-vectors = Path.expand("../test/vectors/live", __DIR__)
+by_scheme = Data.genuine_by_scheme()
+IO.puts("schemes: #{by_scheme |> Map.keys() |> Enum.sort() |> Enum.join(", ")}\n")
 
-load = fn name ->
-  doc = vectors |> Path.join("#{name}.json") |> File.read!() |> JSON.decode!()
-  {:ok, info} = ChainInfo.from_map(doc["info"])
-  beacons = for raw <- doc["beacons"], do: raw |> Beacon.from_map() |> elem(1)
-  {info, beacons, List.last(doc["beacons"])}
-end
-
-stats = fn label, times ->
-  sorted = Enum.sort(times)
-  n = length(sorted)
-  pick = fn q -> Enum.at(sorted, min(n - 1, trunc(q * n))) end
-  mean = Enum.sum(sorted) / n
-
-  IO.puts(
-    String.pad_trailing(label, 38) <>
-      Enum.map_join(
-        [
-          mean: mean,
-          median: pick.(0.5),
-          p99: pick.(0.99),
-          min: hd(sorted),
-          max: List.last(sorted)
-        ],
-        "  ",
-        fn {k, v} -> "#{k} #{:erlang.float_to_binary(v / 1, decimals: 1)}" end
-      ) <> "  (#{round(1_000_000 / mean)}/s)"
-  )
-end
-
-# Microseconds, measured in nanoseconds so that sub-microsecond calls show.
-time = fn fun ->
-  start = System.monotonic_time(:nanosecond)
-  fun.()
-  (System.monotonic_time(:nanosecond) - start) / 1000
-end
-
-IO.puts(
-  "drand verify bench: #{iterations} iterations, #{System.schedulers_online()} schedulers, " <>
-    "OTP #{System.otp_release()}, Elixir #{System.version()}\n"
+# 1. One genuine round per scheme, through the public API. Drand.verify/2 is
+#    what Drand.get/2 runs on every round it returns.
+Benchee.run(
+  Map.new(by_scheme, fn {scheme, {info, beacon}} ->
+    {"verify #{scheme}", fn -> :ok = Drand.verify(info, beacon) end}
+  end),
+  [title: "Verify one genuine round"] ++ config
 )
 
-for {name, chain} <- [
-      {"mainnet-quicknet", Chains.quicknet()},
-      {"mainnet-default", Chains.default()},
-      {"testnet-quicknet-t", Chains.testnet_quicknet()},
-      {"testnet-default", Chains.testnet_default()}
-    ] do
-  {info, beacons, raw} = load.(name)
-  ^chain = info
-  beacon = List.last(beacons)
+# 2. The NIF alone against the full Elixir path, on the two live schemes:
+#    the difference is message building, length checks and the randomness
+#    hash.
+nif_jobs =
+  for scheme <- ["bls-unchained-g1-rfc9380", "pedersen-bls-chained"], into: %{} do
+    {info, beacon} = by_scheme[scheme]
+    {:ok, s} = Scheme.fetch(scheme)
+    {:ok, message} = Scheme.message(s, beacon.round, beacon.previous_signature)
 
-  # Warm up the NIF and the code paths.
-  for _ <- 1..50, do: :ok = Verify.verify(chain, beacon)
+    {"NIF only #{scheme}",
+     fn ->
+       :ok = Native.verify(s.signature_group, s.dst, info.public_key, message, beacon.signature)
+     end}
+  end
 
-  stats.(
-    "verify #{name}",
-    for(_ <- 1..iterations, do: time.(fn -> :ok = Verify.verify(chain, beacon) end))
+{qinfo, qbeacon} = by_scheme["bls-unchained-g1-rfc9380"]
+{dinfo, dbeacon} = by_scheme["pedersen-bls-chained"]
+
+Benchee.run(
+  Map.merge(nif_jobs, %{
+    "Drand.verify bls-unchained-g1-rfc9380" => fn -> :ok = Drand.verify(qinfo, qbeacon) end,
+    "Drand.verify pedersen-bls-chained" => fn -> :ok = Drand.verify(dinfo, dbeacon) end
+  }),
+  [title: "NIF against the full verify path"] ++ config
+)
+
+# 3. Rejecting a bad round. A hostile relay can always make the client pay
+#    for one pairing check (a well-formed signature over the wrong message);
+#    every malformed input should be refused for far less.
+wrong_round = %{qbeacon | round: qbeacon.round + 1}
+short = %{qbeacon | signature: binary_part(qbeacon.signature, 0, 47)}
+uncompressed = %{qbeacon | signature: Drand.Test.Vectors.hex(String.duplicate("00", 96))}
+bad_randomness = %{qbeacon | randomness: <<0::256>>}
+
+Benchee.run(
+  %{
+    "genuine (accepted)" => fn -> :ok = Verify.verify(qinfo, qbeacon) end,
+    "wrong message (full pairing, rejected)" => fn ->
+      {:error, :verification_failed} = Verify.verify(qinfo, wrong_round)
+    end,
+    "47-byte signature (length check)" => fn -> {:error, _} = Verify.verify(qinfo, short) end,
+    "96-byte signature (length check)" => fn ->
+      {:error, _} = Verify.verify(qinfo, uncompressed)
+    end,
+    "randomness mismatch (hash check)" => fn ->
+      {:error, _} = Verify.verify(qinfo, bad_randomness)
+    end,
+    "round 2^64 (bounds check)" => fn ->
+      {:error, _} = Verify.verify(qinfo, %{qbeacon | round: 18_446_744_073_709_551_616})
+    end
+  },
+  [title: "Rejecting bad rounds (quicknet)"] ++ config
+)
+
+# 4. A chained run: verify_chain also checks each link.
+{chain, beacons} =
+  Enum.find(Data.sweep_rounds(), fn {chain, _} -> chain.scheme == "pedersen-bls-chained" end)
+
+run =
+  beacons
+  |> Enum.sort_by(& &1.round)
+  |> Enum.chunk_while(
+    [],
+    fn b, acc ->
+      case acc do
+        [prev | _] when b.round == prev.round + 1 -> {:cont, [b | acc]}
+        _ -> {:cont, Enum.reverse(acc), [b]}
+      end
+    end,
+    &{:cont, Enum.reverse(&1), []}
   )
+  |> Enum.max_by(&length/1)
 
-  stats.(
-    "from_map #{name}",
-    for(_ <- 1..iterations, do: time.(fn -> {:ok, _} = Beacon.from_map(raw) end))
-  )
-
-  stats.(
-    "verify_chain #{name} (#{length(beacons)})",
-    for(
-      _ <- 1..max(div(iterations, 10), 10),
-      do: time.(fn -> :ok = Verify.verify_chain(chain, beacons) end)
-    )
-  )
-end
-
-{chain, beacon} =
-  {Chains.quicknet(), "mainnet-quicknet" |> load.() |> elem(1) |> List.last()}
-
-IO.puts("\nthroughput, quicknet, #{seconds}s per level:")
-
-for callers <- Enum.uniq([1, System.schedulers_online(), 4 * System.schedulers_online()]) do
-  deadline = System.monotonic_time(:millisecond) + seconds * 1000
-
-  counts =
-    1..callers
-    |> Task.async_stream(
-      fn _ ->
-        Stream.repeatedly(fn -> :ok = Verify.verify(chain, beacon) end)
-        |> Stream.take_while(fn _ -> System.monotonic_time(:millisecond) < deadline end)
-        |> Enum.count()
-      end,
-      max_concurrency: callers,
-      timeout: :infinity
-    )
-    |> Enum.map(fn {:ok, n} -> n end)
-
-  IO.puts(
-    "  #{String.pad_leading(Integer.to_string(callers), 4)} callers: " <>
-      "#{round(Enum.sum(counts) / seconds)} verifies/s"
-  )
-end
+Benchee.run(
+  %{
+    "verify_chain #{length(run)} consecutive default rounds" => fn ->
+      :ok = Verify.verify_chain(chain, run)
+    end
+  },
+  [title: "Chained run"] ++ config
+)

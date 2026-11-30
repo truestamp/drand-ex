@@ -234,3 +234,24 @@ jobs:
 
       - run: mix deps.get --check-locked
       - run: mix test.live
+
+  burn-in:
+    name: Burn-in
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-24.04
+    # Three minutes of load against a relay on localhost (never a public
+    # relay), then the leak and degradation checks; see bench/burn_in.exs.
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        with:
+          elixir-version: "1.20"
+          otp-version: "29"
+
+      - run: mix deps.get --check-locked
+      - run: mix compile
+      - run: mix run bench/burn_in.exs --seconds 180 --warmup 20 --every 10

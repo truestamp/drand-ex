@@ -454,18 +454,80 @@ DRAND_LIVE_SKIP=https://api3.drand.sh mix test.live
 The scheduled CI job reads the same list from the repository variable
 `DRAND_LIVE_SKIP`.
 
-To measure verification on your machine (per chain, parsing, chained runs,
-and throughput under concurrent callers), run the benchmark. It needs no
-network or extra dependencies:
+## Benchmarks and burn-in
+
+The benchmarks use [Benchee](https://github.com/bencheeorg/benchee), a
+dev-only dependency, and need no network except `live.exs`. Compare numbers
+from the same machine only.
 
 ```sh
-mix run bench/verify.exs
-mix run bench/verify.exs --iterations 5000 --seconds 5
+mix run bench/verify.exs       # each scheme; NIF vs full path; rejecting bad rounds; chained runs
+mix run bench/pipeline.exs     # parsing; a whole Drand.get in memory and over HTTP; failover
+mix run bench/throughput.exs   # calls per second as concurrent callers increase
+mix run bench/live.exs         # latency of each public relay, a few requests a second apart
 ```
 
-One verification takes about 0.7 ms on a 16-core Apple silicon Mac, and
-throughput scales with the BEAM's dirty CPU schedulers (about 16,500
-verifications a second on 16 cores).
+On a 16-core Apple M3 Max (OTP 29, Elixir 1.20), 2026-11-29:
+
+- **Verification dominates.** One quicknet round takes about 0.7 ms to
+  verify and a `default` round about 0.8 ms, nearly all of it the pairing
+  check in `blst`. A whole `Drand.get/2` from a relay on localhost takes
+  about 0.8 ms: parsing, checks, HTTP and the bounded request process add
+  about 0.1 ms.
+- **Bad input is cheap to refuse.** A wrong-length signature, an
+  out-of-range round or a randomness mismatch is refused in under 0.5 µs,
+  before any hashing. The most a hostile relay can make a client spend is one
+  pairing check, by sending a well-formed signature over the wrong message.
+- **Failover is cheap**, except past a relay that never answers, which costs
+  the whole `:timeout` by design. Past a refused connection, a 500, bad JSON,
+  an oversized body or a bad signature, the next relay answers within about
+  1.7 ms in total. A relay sending endless 1xx responses is cut off at the
+  request's memory cap in about 27 ms.
+- **Throughput scales with the dirty CPU schedulers**, to about 17,000
+  verifications a second on 16 cores, and levels off beyond them.
+
+`bench/burn_in.exs` drives the library hard and checks for leaks,
+degradation and crashes:
+
+```sh
+mix run bench/burn_in.exs                                    # 5 minutes
+mix run bench/burn_in.exs --seconds 900 --out tmp/burn-in.md
+```
+
+It runs three loads at once:
+
+- **Verification:** genuine rounds of every scheme, the same rounds with a
+  bit flipped or the round changed, and random bytes passed straight to the
+  NIF.
+- **Fetching:** `Drand.get/2` over real sockets, putting each hostile relay
+  behaviour in front of a good relay. The behaviours are hanging, slow drip,
+  oversized bodies, endless 1xx responses, bad JSON, 500s, refused or closed
+  connections and bad signatures.
+- **Watcher churn:** watchers and streams started, cancelled, abandoned and
+  given fetch functions that raise.
+
+The relay it fetches from runs on localhost in a separate OS process, so the
+library's measurements are its own. Never point a load at a public relay.
+
+Every result must match its input. Afterwards, memory, the OS process's
+resident memory (RSS, where a leak in the Rust NIF would show), processes,
+sockets, ETS tables and atoms must return to the baseline taken after a
+warm-up. The script exits 1 on any failure.
+
+A 15-minute run on the same machine made 17.8 million verifications,
+930,000 fetches and 9,600 watchers and streams. Every check passed:
+
+| Measure | Result |
+|---|---|
+| Mismatched results | 0 |
+| Error logs | 0 |
+| Crashes | 0 |
+| Processes | 141 at baseline and 141 at the end |
+| BEAM memory | 73.9 MiB at baseline, 72.4 MiB at the end |
+| RSS under load | flat (246.6 MiB in the second quarter, 247.2 MiB in the last) |
+| Verification p99 latency | 2.4 ms throughout |
+
+CI runs a three-minute burn-in weekly, alongside the live tests.
 
 ## License
 

@@ -121,14 +121,16 @@ defmodule Drand.MixProject do
         "drand" => "https://drand.love",
         "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md"
       },
-      # The checksum file is generated at release time (see RELEASING.md) and
-      # makes the package download the precompiled NIF. The crate sources are
-      # what a forced build needs: src/tests.rs is cfg(test) and reads
-      # test/vectors, which is not shipped. List any new source file here.
-      files: ~w(lib checksum-Elixir.Drand.Native.exs native/drand_nif/src/lib.rs
-                native/drand_nif/Cargo.toml native/drand_nif/Cargo.lock
-                native/drand_nif/.cargo/config.toml mix.exs README.md CHANGELOG.md
-                LICENSE SECURITY.md .formatter.exs)
+      # The crate sources are what a forced build needs: src/tests.rs is
+      # cfg(test) and reads test/vectors, which is not shipped. List any new
+      # source file here. The checksum file, which makes the package download
+      # the precompiled NIF, exists only at release time (see RELEASING.md),
+      # so it is added when present; hex.publish refuses to run without it.
+      files:
+        ~w(lib native/drand_nif/src/lib.rs native/drand_nif/Cargo.toml
+           native/drand_nif/Cargo.lock native/drand_nif/.cargo/config.toml mix.exs
+           README.md CHANGELOG.md LICENSE SECURITY.md .formatter.exs) ++
+          Path.wildcard("checksum-*.exs")
     ]
   end
 

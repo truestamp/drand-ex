@@ -1,0 +1,3 @@
+# Test vectors are checked byte for byte against test/vectors/SHA256SUMS, so
+# they must not have their line endings converted on checkout (Windows).
+test/vectors/** -text

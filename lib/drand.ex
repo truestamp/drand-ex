@@ -252,12 +252,13 @@ defmodule Drand do
   end
 
   # Checks a keyword list against the names a function takes, and returns
-  # the options as a map.
+  # the options as a map. As with Keyword.get/2, the first value of a
+  # repeated option wins, so `[max_lag: 2] ++ defaults` keeps its override.
   defp options(opts, names) when is_list(opts) do
     Enum.reduce_while(opts, {:ok, %{}}, fn
       {name, value} = option, {:ok, acc} when is_atom(name) ->
         if name in names and valid_option?(name, value),
-          do: {:cont, {:ok, Map.put(acc, name, value)}},
+          do: {:cont, {:ok, Map.put_new(acc, name, value)}},
           else: {:halt, {:error, {:invalid_option, option}}}
 
       other, _acc ->

@@ -152,6 +152,11 @@ defmodule Drand.HTTP do
       {:DOWN, ^worker_ref, :process, ^worker, :killed} ->
         send(caller, {tag, {:error, :response_too_large}})
 
+      # Any other death of the worker, such as an exit signal from a linked
+      # port, is reported at once rather than after the deadline.
+      {:DOWN, ^worker_ref, :process, ^worker, reason} ->
+        send(caller, {tag, {:error, {:transport, Drand.Transport.bound({:exit, reason})}}})
+
       {:DOWN, ^caller_ref, :process, ^caller, _reason} ->
         Process.exit(worker, :kill)
     after

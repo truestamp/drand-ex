@@ -16,8 +16,11 @@ defmodule Drand.Watcher do
   `:subscriber` says otherwise):
 
   - `{:drand_beacon, watcher, %Drand.Beacon{}}` for each round
-  - `{:drand_missed, watcher, round, reason}` for a round it could not fetch
-    before the next one was due
+  - `{:drand_missed, watcher, round, reason}` for a round it tried to fetch
+    and could not before the next one was due
+
+  A round skipped without an attempt, after a stall or a slow fetch (see
+  Rounds), gets no message; compare round numbers to detect such gaps.
 
   With the default fetch, every beacon delivered has been verified by
   `Drand.get/3`, and `reason` is the error it returned. A custom `:fetch`
@@ -398,7 +401,9 @@ defmodule Drand.Watcher do
       {:error, reason} ->
         retry_at = state.clock.() + state.retry
 
-        if retry_at < due(state, next_aligned(state, state.target)) do
+        # The next round is fetched `delay` after its time, so a retry is
+        # worth making until then.
+        if retry_at < due(state, next_aligned(state, state.target)) + state.delay do
           {:noreply, schedule(%{state | attempt_at: retry_at, error: reason})}
         else
           notify(state, {:drand_missed, self(), state.target, reason})

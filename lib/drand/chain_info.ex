@@ -173,8 +173,8 @@ defmodule Drand.ChainInfo do
   # Reports the first field, in hash order, that does not fit.
   defp check_fields(info) do
     checks = [
-      period: is_period(info.period),
-      genesis_time: is_genesis_time(info.genesis_time),
+      period: period?(info.period),
+      genesis_time: genesis_time?(info.genesis_time),
       public_key: public_key_fits?(info.public_key, info.scheme),
       genesis_seed: digest?(info.genesis_seed),
       chain_hash: digest?(info.chain_hash),
@@ -189,6 +189,14 @@ defmodule Drand.ChainInfo do
   end
 
   defp digest?(bytes), do: is_binary(bytes) and byte_size(bytes) == @digest_size
+
+  # The guards are used only in guards: called as plain expressions, they
+  # expand to code that OTP 27's cover cannot instrument.
+  defp period?(value) when is_period(value), do: true
+  defp period?(_value), do: false
+
+  defp genesis_time?(value) when is_genesis_time(value), do: true
+  defp genesis_time?(_value), do: false
 
   # The key size is known only for a supported scheme. Any other scheme's
   # info still parses, so that its timing is usable; it cannot verify rounds.

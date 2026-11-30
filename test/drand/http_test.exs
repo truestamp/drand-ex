@@ -44,6 +44,19 @@ defmodule Drand.HTTPTest do
                {:error, {:http_status, 206}}
     end
 
+    test "reports a worker that dies abnormally at once, not at the deadline" do
+      {ms, result} =
+        timed(fn ->
+          get(fn conn ->
+            Process.exit(self(), :boom)
+            conn
+          end)
+        end)
+
+      assert result == {:error, {:transport, {:exit, :boom}}}
+      assert ms < 2_000
+    end
+
     test "reports a transport failure" do
       assert {:error, {:transport, %Req.TransportError{reason: :econnrefused}}} =
                get(&Req.Test.transport_error(&1, :econnrefused))

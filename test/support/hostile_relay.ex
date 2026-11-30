@@ -30,9 +30,14 @@ defmodule Drand.Test.HostileRelay do
     fn socket, _request -> send_response(socket, status, headers, body) end
   end
 
-  @doc "Writes a complete response with a content-length."
+  @doc """
+  Writes a complete response with a content-length. Each connection serves
+  one request, so the response says `connection: close`; without it the
+  client may reuse a connection the relay is closing.
+  """
   def send_response(socket, status, headers, body) do
-    head = head(status, [{"content-length", Integer.to_string(byte_size(body))} | headers])
+    length = {"content-length", Integer.to_string(byte_size(body))}
+    head = head(status, [length, {"connection", "close"} | headers])
     :gen_tcp.send(socket, [head, body])
   end
 
@@ -64,15 +69,20 @@ defmodule Drand.Test.HostileRelay do
     body
   end
 
-  @doc "Sends `data` one byte at a time, `interval` ms apart."
-  def drip(socket, data, interval) do
-    for <<byte <- data>> do
-      Process.sleep(interval)
-      :ok = :gen_tcp.send(socket, <<byte>>)
-    end
+  @doc """
+  Sends `data` one byte at a time, `interval` ms apart, and stops early if
+  the client hangs up (as it does at its deadline).
+  """
+  def drip(socket, <<byte, rest::binary>>, interval) do
+    Process.sleep(interval)
 
-    :ok
+    case :gen_tcp.send(socket, <<byte>>) do
+      :ok -> drip(socket, rest, interval)
+      {:error, _closed} -> :ok
+    end
   end
+
+  def drip(_socket, <<>>, _interval), do: :ok
 
   defp accept(listen, handler) do
     {:ok, socket} = :gen_tcp.accept(listen)

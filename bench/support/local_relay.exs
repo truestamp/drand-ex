@@ -81,7 +81,8 @@ defmodule Drand.Bench.LocalRelay do
     keys
     |> Enum.sort()
     |> Enum.chunk_every(2, 1, :discard)
-    |> Map.new(fn [{hash, a}, {_, b}] ->
+    |> Enum.filter(fn [{h1, _}, {h2, _}] -> h1 == h2 end)
+    |> Map.new(fn [{hash, a}, {hash, b}] ->
       {{hash, a}, String.replace(bodies[{hash, b}], ~s("round":#{b}), ~s("round":#{a}))}
     end)
   end

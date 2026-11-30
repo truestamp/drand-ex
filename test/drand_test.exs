@@ -190,6 +190,18 @@ defmodule DrandTest do
       assert stale == {:stale, raw["round"], raw["round"] + 10}
     end
 
+    test "the first of a repeated option wins, as with Keyword.get/2" do
+      raw = quicknet_round()
+      now = time_of(Chains.quicknet(), raw["round"] + 10)
+      client = stub_client(%{"rounds/latest" => {:ok, raw}})
+
+      # An override in front of defaults that would turn the check off.
+      assert {:error, {:all_relays_failed, _}} =
+               Drand.latest(client, [max_lag: 9] ++ [max_lag: nil, now: now])
+
+      assert {:ok, _} = Drand.latest(client, [now: now, max_lag: 10] ++ [max_lag: 9])
+    end
+
     test "with :max_lag 0, accepts the round the clock expects" do
       raw = quicknet_round()
       client = stub_client(%{"rounds/latest" => {:ok, raw}})

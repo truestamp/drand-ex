@@ -133,6 +133,31 @@ defmodule Drand.WatcherTest do
     assert_receive {:drand_beacon, ^pid, %Beacon{round: ^round}}, 500
   end
 
+  test "with a :delay near the period, still retries until the next round's fetch time", %{
+    client: client
+  } do
+    test_pid = self()
+    {:ok, attempts} = Agent.start_link(fn -> 0 end)
+
+    # The second round is first fetched 0.8 s after it is due, so a retry
+    # 0.5 s later lands after the next round is due but before that round is
+    # fetched (also 0.8 s after its time): it is still worth making.
+    fetch = fn round ->
+      if Agent.get_and_update(attempts, &{&1, &1 + 1}) == 1 do
+        send(test_pid, {:failed, round})
+        {:error, :timeout}
+      else
+        {:ok, beacon(round)}
+      end
+    end
+
+    {:ok, pid} = Watcher.start_link(client: client, delay: 800, retry: 500, fetch: fetch)
+    assert_receive {:drand_beacon, ^pid, %Beacon{}}, 2_500
+    assert_receive {:failed, round}, 2_500
+    assert_receive {:drand_beacon, ^pid, %Beacon{round: ^round}}, 1_500
+    refute_received {:drand_missed, ^pid, ^round, _}
+  end
+
   test "reports a round it could not fetch before the next was due, then moves on", %{
     client: client
   } do
@@ -1018,7 +1043,8 @@ defmodule Drand.WatcherStreamTest do
 
       assert_received {:watcher, watcher}
       ref = Process.monitor(watcher)
-      assert_receive {:DOWN, ^ref, :process, ^watcher, :normal}, 3_000
+      # Slow CI runners have taken just over 3 s here.
+      assert_receive {:DOWN, ^ref, :process, ^watcher, :normal}, 10_000
     end
 
     test "caps the backlog at 1_000 by default", %{client: client} do

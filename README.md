@@ -23,7 +23,7 @@ process that sends messages or feeds a `Stream`.
 
 ## Installation
 
-The repository is private, so depend on it from GitHub, pinned to a commit or
+Not yet on Hex. Until it is, depend on it from GitHub, pinned to a commit or
 tag:
 
 ```elixir
@@ -34,24 +34,41 @@ def deps do
 end
 ```
 
-Requires Elixir 1.18+ and Erlang/OTP 26+.
+Once published, `{:drand, "~> 0.1"}` will do. Requires Elixir 1.18+ and
+Erlang/OTP 26+.
 
-Signature verification is a Rust NIF (over Supranational's
-[`blst`](https://github.com/supranational/blst)), compiled with the rest of
-your app by [Rustler](https://github.com/rusterlium/rustler). Every machine
-that compiles this library, CI and Docker builders included, needs:
+Signature verification is a Rust NIF over Supranational's
+[`blst`](https://github.com/supranational/blst).
 
-- Rust 1.85 or newer (`rustup` or your distribution's package)
-- a C compiler (`blst` is C and assembly)
+**From Hex, nothing else is needed on these platforms.** A Hex release ships
+the checksums of precompiled NIFs, and the one for your platform is
+downloaded from the GitHub release and checked against them, through
+[`rustler_precompiled`](https://github.com/philss/rustler_precompiled). The
+platforms are:
+
+- macOS on Apple silicon and Intel
+- Linux with glibc 2.35 or newer, on x86_64, aarch64, 32-bit ARM (hard
+  float) and RISC-V 64
+- Alpine and other musl systems, on x86_64 and aarch64
+- Windows x86_64 (MSVC and GNU)
+
+**Elsewhere, or as a GitHub or path dependency, the NIF is built from
+source** by [Rustler](https://github.com/rusterlium/rustler). Every machine
+that compiles it, CI and Docker builders included, then needs Rust 1.85 or
+newer and a C compiler (`blst` is C and assembly), plus `{:rustler, "~>
+0.38.0", runtime: false}` in your deps. Set `DRAND_BUILD=1` to build from
+source even when a precompiled NIF exists.
 
 The NIF is built for any CPU of its architecture, not tuned to the build
-machine, so a release compiled on a CI or Docker builder runs on any x86_64 or
-aarch64 host.
+machine, so a release compiled on a CI or Docker builder runs on any host of
+that architecture.
 
-CI builds and tests on Ubuntu 24.04 (x86_64) with every supported Elixir and
-OTP pair, and builds the NIF with Rust 1.85 as well as the latest stable.
-macOS on Apple silicon is tested by hand. Linux on arm64, musl-based systems
-such as Alpine, and Windows are not tested.
+CI tests every supported Elixir and OTP pair on Ubuntu x86_64, and the suite
+on macOS (Apple silicon), Linux arm64 and Windows. It builds the NIF with
+Rust 1.85 and the latest stable. Each precompiled NIF is installed into a
+fresh app without Rust and checked against real rounds on every platform
+with a native runner (Linux x86_64 and aarch64, glibc and musl; macOS on both
+architectures; Windows MSVC), before any release.
 
 ## Usage
 

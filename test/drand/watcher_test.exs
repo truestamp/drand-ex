@@ -389,7 +389,10 @@ defmodule Drand.WatcherTest do
       client: client
     } do
       subscriber = spawn(fn -> Process.sleep(:infinity) end)
-      watcher = {Watcher, client: client, subscriber: subscriber, delay: 0, fetch: & &1}
+
+      watcher =
+        {Watcher, client: client, subscriber: subscriber, delay: 0, fetch: &{:ok, beacon(&1)}}
+
       {:ok, sup} = Supervisor.start_link([watcher], strategy: :one_for_one)
       [{Watcher, pid, :worker, _}] = Supervisor.which_children(sup)
       ref = Process.monitor(pid)

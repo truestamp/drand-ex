@@ -59,7 +59,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   looked up when the watcher starts, and `start_link/1` returns `:ignore` if
   nothing is registered under it.
 
+- Precompiled NIFs, through `rustler_precompiled`: a Hex release downloads
+  the NIF for its platform from the GitHub release and checks it against
+  checksums in the package, so no Rust is needed on macOS (arm64, x86_64),
+  Linux glibc and musl (x86_64, aarch64), 32-bit ARM, RISC-V 64 and Windows.
+  `DRAND_BUILD=1`, or a GitHub or path dependency, builds from source.
+  `.github/workflows/release.yml` builds every target and installs each
+  native one into a fresh app without Rust before a draft release is made;
+  `RELEASING.md` describes the release, `SECURITY.md` how to report a
+  vulnerability.
+- CI runs the test suite on macOS (Apple silicon), Linux arm64 and Windows.
+
 ### Changed
+
+- `:rustler` is an optional dependency. To build the NIF from source as a
+  dependent (a GitHub or path dependency, or `DRAND_BUILD=1`), add
+  `{:rustler, "~> 0.38.0", runtime: false}` to your own deps.
 
 - The NIF builds `blst` with its `portable` feature. A NIF compiled on an
   x86_64 machine with ADX (most CI runners and Docker builders) used to

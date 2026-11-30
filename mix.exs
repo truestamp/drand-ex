@@ -57,7 +57,10 @@ defmodule Drand.MixProject do
       # that crate (0.37.0 is retired, hence 0.37.1). The range stops before
       # 0.39 because rustler's Mix side has changed incompatibly between 0.x
       # minor versions, and a NIF library should not take an untested one.
-      {:rustler, "~> 0.37.1 or ~> 0.38.0", runtime: false},
+      # Optional for dependents: with a Hex release's checksum file the NIF is
+      # downloaded precompiled, and Rustler is needed only to build it.
+      {:rustler, "~> 0.37.1 or ~> 0.38.0", optional: true, runtime: false},
+      {:rustler_precompiled, "~> 0.10.1"},
       # Req 0.5 and 0.6.0 decompress response bodies by default (a
       # decompression bomb), and :request_timeout arrived in 0.7.0. Drand.HTTP
       # forces its own body handling, but 0.7 is the floor it is tested on.
@@ -75,6 +78,15 @@ defmodule Drand.MixProject do
   # `mix check` runs CI's Elixir gates in the test environment. CI also checks
   # the vector checksums, builds the docs and the Hex package, and runs the
   # Rust checks (see .github/workflows/ci.yml).
+  defp require_checksum_file(_args) do
+    if !File.exists?("checksum-Elixir.Drand.Native.exs") do
+      Mix.raise(
+        "checksum-Elixir.Drand.Native.exs is missing: download it from the " <>
+          "GitHub release for v#{@version} first (see RELEASING.md)"
+      )
+    end
+  end
+
   defp aliases do
     [
       check: [
@@ -89,7 +101,10 @@ defmodule Drand.MixProject do
         "test --cover --warnings-as-errors"
       ],
       # Opt-in tests against the public drand relays. Needs network access.
-      "test.live": ["test --only live"]
+      "test.live": ["test --only live"],
+      # Without the checksum file every user would build the NIF from source,
+      # so publishing without it is refused (see RELEASING.md).
+      "hex.publish": [&require_checksum_file/1, "hex.publish"]
     ]
   end
 
@@ -106,10 +121,14 @@ defmodule Drand.MixProject do
         "drand" => "https://drand.love",
         "Changelog" => "#{@source_url}/blob/main/CHANGELOG.md"
       },
-      # Only what compiling the NIF needs: src/tests.rs is cfg(test) and reads
+      # The checksum file is generated at release time (see RELEASING.md) and
+      # makes the package download the precompiled NIF. The crate sources are
+      # what a forced build needs: src/tests.rs is cfg(test) and reads
       # test/vectors, which is not shipped. List any new source file here.
-      files: ~w(lib native/drand_nif/src/lib.rs native/drand_nif/Cargo.toml
-                native/drand_nif/Cargo.lock mix.exs README.md CHANGELOG.md LICENSE .formatter.exs)
+      files: ~w(lib checksum-Elixir.Drand.Native.exs native/drand_nif/src/lib.rs
+                native/drand_nif/Cargo.toml native/drand_nif/Cargo.lock
+                native/drand_nif/.cargo/config.toml mix.exs README.md CHANGELOG.md
+                LICENSE SECURITY.md .formatter.exs)
     ]
   end
 
@@ -117,7 +136,7 @@ defmodule Drand.MixProject do
     [
       main: "readme",
       source_ref: "v#{@version}",
-      extras: ["README.md", "CHANGELOG.md"],
+      extras: ["README.md", "CHANGELOG.md", "SECURITY.md", "RELEASING.md"],
       groups_for_modules: [
         API: [Drand, Drand.Client, Drand.Watcher],
         Data: [Drand.Beacon, Drand.ChainInfo, Drand.Chains, Drand.Relay],

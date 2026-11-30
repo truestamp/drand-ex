@@ -74,6 +74,39 @@ jobs:
       - run: mix compile --warnings-as-errors
       - run: mix test --cover --warnings-as-errors
 
+  platforms:
+    name: Test on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+    # Builds the NIF from source and runs the suite on the platforms the
+    # precompiled NIFs target natively; Linux x86_64 is covered above.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, ubuntu-24.04-arm, windows-2022]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: erlef/setup-beam@54075bcc5e249e4758d363f27d099f55d843f124 # v1.24.1
+        if: runner.os != 'macOS'
+        with:
+          elixir-version: "1.20"
+          otp-version: "29"
+
+      - name: Install Elixir (macOS)
+        if: runner.os == 'macOS'
+        run: brew install elixir
+
+      - run: rustc --version && cargo --version
+        shell: bash
+
+      - run: mix local.hex --force && mix deps.get --check-locked
+        shell: bash
+      - run: mix test
+        shell: bash
+
   quality:
     name: Format, Credo, Dialyzer, audits, docs
     runs-on: ubuntu-24.04

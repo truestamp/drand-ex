@@ -34,3 +34,6 @@ drand-*.tar
 
 # Built by Cargo if the NIF crate is compiled by hand.
 /native/drand_nif/target/
+
+# Generated at release time from the GitHub release (see RELEASING.md).
+/checksum-*.exs

@@ -137,14 +137,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `{:all_relays_failed, ...}` is bounded in size: one over 1 KiB becomes
   `{:truncated, description}`.
 - `inspect/2` of a `Drand.Client` leaves out `:transport_opts`, and a
-  `Drand.Watcher` leaves its client's transport options and its fetch function
-  out of `:sys.get_status/1` and crash reports, since they may hold
-  credentials.
+  `Drand.Watcher` leaves its client's transport options out of
+  `:sys.get_status/1` and crash reports, since they may hold credentials.
 - `Drand.Watcher.start_link/1` checks every option in the calling process
   before starting the watcher, and raises `ArgumentError` for an unknown
   option or a bad value: `:every` outside `1..2^32-1`, a `:delay` that is not
-  a non-negative integer, a `:retry` below 100 ms, a `:fetch` that is not a
-  one-argument function, a `:subscriber` that is not a pid or a name, or a
+  a non-negative integer, a `:retry` below 100 ms, a `:subscriber` that is not
+  a pid or a name, or a
   `:client` that is not a `Drand.Client`. These used to crash the new
   process, and with it the caller, or were ignored. `init/1` runs the same
   checks, so `GenServer.start/3` on the module returns
@@ -152,17 +151,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   checks its options when the stream is built, and refuses `:subscriber`,
   `:client` and `GenServer` options.
 - `Drand.Watcher.start_link/1` returns `{:error, {:unsupported_scheme, id}}`
-  for a client whose scheme cannot be verified, unless a `:fetch` is given;
-  `Drand.Watcher.stream/2` raises `ArgumentError` for it. A watcher on such a
+  for a client whose scheme cannot be verified; `Drand.Watcher.stream/2` raises `ArgumentError` for it. A watcher on such a
   chain used to contact every relay for every round, forever.
-- A `Drand.Watcher` survives a `:fetch` that raises, throws, exits or returns
-  something other than `{:ok, beacon}` or `{:error, reason}`, and a beacon
-  for another round than the one asked for. Each costs that round, reported
-  as `{:drand_missed, watcher, round, reason}` with reason
-  `{:fetch_raised, ...}`, `{:invalid_fetch_result, value}` or
-  `{:round_mismatch, expected: round, got: other}`. It also ignores
-  unexpected messages. Any of these used to crash the watcher and, through
-  the link, its caller.
+- `Drand.Watcher` no longer takes a `:fetch` function. Every round it
+  delivers is fetched and verified by `Drand.get/3`; route its requests
+  elsewhere with a `Drand.Transport`. It also ignores unexpected messages,
+  which used to crash the watcher and, through the link, its caller.
 - A `Drand.Watcher` never delivers a round it has passed. After a timer that
   fired late (the machine slept, or the scheduler stalled) it fetches the
   newest round instead of the one it had planned, and after a fetch that

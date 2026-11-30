@@ -159,11 +159,9 @@ already due (after a failing or slow fetch, or a laptop waking from sleep), the
 watcher moves on to it rather than delivering rounds that have passed. Round
 times come from the local clock, so keep it synchronised with NTP.
 
-Each round is fetched with `Drand.get/3` and so verified. A custom `:fetch`
-function replaces that call: the watcher checks that its beacon is for the
-round asked for, but does not verify it. A fetch that raises, throws, exits or
-returns something unexpected costs that round (`{:drand_missed, ...}`), never
-the watcher or its caller.
+Each round is fetched with `Drand.get/3` and so verified; a round that cannot
+be fetched in time arrives as `{:drand_missed, ...}`. To route a watcher's
+requests elsewhere, give its client a `Drand.Transport`.
 
 To run a watcher under a supervisor, give it a registered `:subscriber` and
 start it after that process in a `:rest_for_one` supervisor; its child spec
@@ -269,9 +267,6 @@ not cover.
 - **The local clock.** It decides how fresh `latest/2` with `:max_lag` must
   be, which rounds count as future, and when the watcher fetches. Keep it
   synchronised with NTP.
-- **A watcher's own `:fetch`, if you give it one.** It replaces
-  `Drand.get/3`, so the watcher checks each beacon's round but does not
-  verify it.
 
 ### What is not trusted
 
@@ -329,7 +324,7 @@ to 1 KiB.
 
 - A transport that raises, throws, exits or returns something unexpected
   fails only the relay it was called for.
-- A `Drand.Watcher` survives any relay or `:fetch` failure, which costs one
+- A `Drand.Watcher` survives any relay failure, which costs one
   round (`{:drand_missed, ...}`), and stops with reason `:normal` when its
   subscriber exits. Run it under a supervisor as shown in
   [Watching](#watching): a registered subscriber, then the watcher, in a
@@ -504,7 +499,7 @@ It runs three loads at once:
   oversized bodies, endless 1xx responses, bad JSON, 500s, refused or closed
   connections and bad signatures.
 - **Watcher churn:** watchers and streams started, cancelled, abandoned and
-  given fetch functions that raise.
+  given fetches that fail.
 
 The relay it fetches from runs on localhost in a separate OS process, so the
 library's measurements are its own. Never point a load at a public relay.

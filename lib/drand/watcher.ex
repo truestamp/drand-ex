@@ -19,21 +19,10 @@ defmodule Drand.Watcher do
   - `{:drand_missed, watcher, round, reason}` for a round it tried to fetch
     and could not before the next one was due
 
-  With the default fetch, every beacon delivered has been verified by
-  `Drand.get/3`, and `reason` is the error it returned. A custom `:fetch`
-  (see `start_link/1`) is not verified, but its beacon must be for the round
-  asked for, and a fetch that misbehaves costs a round, never the watcher:
-
-  - `{:round_mismatch, expected: round, got: other}` for a beacon of another
-    round
-  - `{:invalid_fetch_result, value}` for a result other than `{:ok,
-    %Drand.Beacon{}}` or `{:error, reason}`
-  - `{:fetch_raised, exception}` or `{:fetch_raised, {kind, value}}` for a
-    fetch that raised, threw or exited
-
-  Terms the fetch supplies are bounded as `Drand.Transport.bound/1` bounds
-  them. A failed fetch is retried every `:retry` milliseconds until the next
-  round is due to be fetched.
+  Each round is fetched with `Drand.get/3`, so every beacon delivered has been
+  verified, and `reason` is the error `Drand.get/3` returned. A failed fetch
+  is retried every `:retry` milliseconds until the next round is due to be
+  fetched.
 
   The watcher monitors its subscriber and stops, with reason `:normal`, when
   the subscriber exits.
@@ -95,7 +84,7 @@ defmodule Drand.Watcher do
 
   import Drand.Codec, only: [is_period: 1, is_genesis_time: 1]
 
-  alias Drand.{Beacon, ChainInfo, Client, Scheme, Transport}
+  alias Drand.{Beacon, ChainInfo, Client, Scheme}
 
   @type option ::
           {:client, Client.t()}
@@ -103,7 +92,6 @@ defmodule Drand.Watcher do
           | {:every, pos_integer()}
           | {:delay, non_neg_integer()}
           | {:retry, pos_integer()}
-          | {:fetch, (pos_integer() -> {:ok, Beacon.t()} | {:error, term()})}
           | GenServer.option()
 
   @gen_opts [:name, :timeout, :debug, :spawn_opt, :hibernate_after]
@@ -112,8 +100,11 @@ defmodule Drand.Watcher do
   @max_every 0xFFFF_FFFF
 
   # What each option must be, for ArgumentError messages. :clock (a function
-  # returning wall-clock milliseconds) and :max_backlog (see stream/2) are
-  # for tests and for stream/2, and are not documented.
+  # returning wall-clock milliseconds), :fetch (a function from a round to a
+  # Drand.get/3 result, used in its place) and :max_backlog (see stream/2)
+  # are for tests and for stream/2, and are not documented. A :fetch is
+  # trusted like Drand.get/3: it must return {:ok, beacon} for the round
+  # asked for, or {:error, reason}, and never raise.
   @requirements %{
     client: "a Drand.Client whose chain has valid timing",
     subscriber: "a pid or a registered name",
@@ -151,19 +142,13 @@ defmodule Drand.Watcher do
     (default 500)
   - `:retry` - milliseconds between attempts at a round that failed
     (default 1000, at least #{@min_retry})
-  - `:fetch` - a function from round number to `{:ok, beacon}` or
-    `{:error, reason}`, replacing `Drand.get(client, round)`. The watcher
-    checks the beacon is for the round asked for but does not verify it, so
-    call `Drand.get/3` or `Drand.verify/2` inside it, or route requests
-    through a `Drand.Transport` instead, which keeps verification. Mainly for
-    tests. It runs in the watcher process, so it should return promptly.
   - `:name` and other `GenServer` options
 
   An invalid option raises `ArgumentError` here, in the caller, before any
-  process starts. Without `:fetch`, a client whose chain uses a scheme this
-  library cannot verify returns `{:error, {:unsupported_scheme, id}}`, since
-  `Drand.get/3` could never return one of its rounds; with `:fetch`, the
-  fetch is trusted to handle it.
+  process starts. A client whose chain uses a scheme this library cannot
+  verify returns `{:error, {:unsupported_scheme, id}}`, since `Drand.get/3`
+  could never return one of its rounds. To route requests elsewhere (a
+  proxy, a cache, a rate limiter), give the client a `Drand.Transport`.
   """
   @spec start_link([option()]) :: GenServer.on_start()
   def start_link(opts) when is_list(opts) do
@@ -205,8 +190,8 @@ defmodule Drand.Watcher do
   is not linked to the consumer, so neither can take the other down through
   a link. Missed rounds are skipped. Takes the options of `start_link/1` except `:client`,
   `:subscriber` and the `GenServer` options, and checks them when the stream
-  is built: an invalid option, or a client with an unsupported scheme and no
-  `:fetch`, raises `ArgumentError` here rather than when it is enumerated.
+  is built: an invalid option, or a client with an unsupported scheme, raises
+  `ArgumentError` here rather than when it is enumerated.
 
       client
       |> Drand.Watcher.stream(every: 20)
@@ -257,9 +242,9 @@ defmodule Drand.Watcher do
   def handle_info({:DOWN, ref, :process, _pid, _reason}, %{monitor: ref} = state),
     do: {:stop, :normal, state}
 
-  # Stray messages, such as a late reply to a call made inside a custom
-  # :fetch or a tick that is not the pending timer's, are dropped rather than
-  # crashing the watcher and, through the link, its caller.
+  # Stray messages, such as a tick that is not the pending timer's, are
+  # dropped rather than crashing the watcher and, through the link, its
+  # caller.
   def handle_info(_message, state), do: {:noreply, state}
 
   # The client's transport options may hold credentials, and the default
@@ -296,14 +281,10 @@ defmodule Drand.Watcher do
   defp valid?(:max_backlog, n), do: is_integer(n) and n > 0
   defp valid?(_name, _value), do: false
 
-  # Drand.get/3 refuses a chain whose scheme it cannot verify, so without a
-  # custom :fetch such a watcher could only ever report misses.
+  # Drand.get/3 refuses a chain whose scheme it cannot verify, so such a
+  # watcher could only ever report misses.
   defp check_scheme(opts) do
-    if Keyword.has_key?(opts, :fetch) do
-      {:ok, opts}
-    else
-      with {:ok, _scheme} <- Scheme.fetch(opts[:client].chain.scheme), do: {:ok, opts}
-    end
+    with {:ok, _scheme} <- Scheme.fetch(opts[:client].chain.scheme), do: {:ok, opts}
   end
 
   defp validate!(opts) do
@@ -380,7 +361,7 @@ defmodule Drand.Watcher do
   end
 
   defp attempt(state) do
-    case safe_fetch(state) do
+    case state.fetch.(state.target) do
       {:ok, beacon} ->
         notify(state, {:drand_beacon, self(), beacon})
         advance(state)
@@ -435,31 +416,6 @@ defmodule Drand.Watcher do
 
   ## Fetching and delivering
 
-  # The fetch may be the caller's code: a raise, throw, exit or odd return
-  # becomes a missed round rather than a crash that the link would carry to
-  # the subscriber, and a beacon must be the round asked for, as Drand.get/3
-  # requires. Terms the fetch supplies are bounded, since they end up in
-  # messages and logs.
-  defp safe_fetch(%{fetch: fetch, target: target}) do
-    case fetch.(target) do
-      {:ok, %Beacon{round: ^target}} = ok ->
-        ok
-
-      {:ok, %Beacon{round: other}} ->
-        {:error, {:round_mismatch, expected: target, got: Transport.bound(other)}}
-
-      {:error, reason} ->
-        {:error, Transport.bound(reason)}
-
-      other ->
-        {:error, {:invalid_fetch_result, Transport.bound(other)}}
-    end
-  rescue
-    exception -> {:error, {:fetch_raised, Transport.bound(exception)}}
-  catch
-    kind, value -> {:error, {:fetch_raised, Transport.bound({kind, value})}}
-  end
-
   # A stream's watcher counts the messages it sends in its unread counter,
   # and the stream counts them back down as it reads them.
   defp notify(state, message) do
@@ -485,7 +441,7 @@ defmodule Drand.Watcher do
         opts
 
       {:error, {:unsupported_scheme, id}} ->
-        raise ArgumentError, "unsupported scheme #{inspect(id)}; give a :fetch to watch it"
+        raise ArgumentError, "unsupported scheme #{inspect(id)}"
     end
   end
 

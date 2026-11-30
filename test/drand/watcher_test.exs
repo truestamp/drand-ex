@@ -292,7 +292,7 @@ defmodule Drand.WatcherTest do
       GenServer.stop(pid)
     end
 
-    test "without :fetch, refuses a chain whose scheme it cannot verify", %{client: client} do
+    test "refuses a chain whose scheme it cannot verify", %{client: client} do
       evmnet = put_in(client.chain.scheme, "bls-bn254-unchained-on-g1")
 
       assert {:error, {:unsupported_scheme, "bls-bn254-unchained-on-g1"}} =
@@ -305,9 +305,9 @@ defmodule Drand.WatcherTest do
         Watcher.stream(evmnet)
       end
 
-      # A custom :fetch is trusted to handle the scheme.
-      {:ok, pid} = Watcher.start_link(client: evmnet, delay: 0, fetch: ok_fetch(self()))
-      assert_receive {:drand_beacon, ^pid, %Beacon{}}, 1_500
+      # The test hook :fetch does not bypass the check.
+      assert {:error, {:unsupported_scheme, _}} =
+               Watcher.start_link(client: evmnet, fetch: ok_fetch(self()))
     end
   end
 
@@ -483,87 +483,16 @@ defmodule Drand.WatcherTest do
   end
 end
 
-defmodule Drand.WatcherFetchTest do
+defmodule Drand.WatcherMessagesTest do
   use ExUnit.Case, async: true
-  use ExUnitProperties
 
   import Drand.WatcherTest.Helpers
 
-  alias Drand.{Beacon, Watcher}
+  alias Drand.Watcher
 
   setup :setup_client
 
-  describe "a misbehaving :fetch" do
-    test "costs a round, not the watcher or its caller", %{client: client} do
-      cases = [
-        {fn _ -> raise "boom" end, &match?({:fetch_raised, %RuntimeError{message: "boom"}}, &1)},
-        {fn _ -> throw(:ball) end, &match?({:fetch_raised, {:throw, :ball}}, &1)},
-        {fn _ -> exit(:timeout) end, &match?({:fetch_raised, {:exit, :timeout}}, &1)},
-        {fn _ -> :ok end, &match?({:invalid_fetch_result, :ok}, &1)},
-        {fn _ -> nil end, &match?({:invalid_fetch_result, nil}, &1)},
-        {fn _ -> {:ok, :not_a_beacon} end,
-         &match?({:invalid_fetch_result, {:ok, :not_a_beacon}}, &1)},
-        {fn _ -> {:ok, String.duplicate("x", 4096)} end,
-         &match?({:invalid_fetch_result, {:truncated, _}}, &1)},
-        {fn _ -> raise String.duplicate("x", 5_000) end,
-         &match?({:fetch_raised, {:truncated, _}}, &1)},
-        {fn _ -> throw(String.duplicate("x", 5_000)) end,
-         &match?({:fetch_raised, {:truncated, _}}, &1)},
-        {fn _ -> {:ok, %{beacon(1) | round: String.duplicate("x", 5_000)}} end,
-         &match?({:round_mismatch, expected: _, got: {:truncated, _}}, &1)}
-      ]
-
-      # This test process does not trap exits, so a crash would kill it.
-      for {fetch, expected?} <- cases do
-        {:ok, pid} = Watcher.start_link(client: client, delay: 0, retry: 5_000, fetch: fetch)
-        assert_receive {:drand_missed, ^pid, _round, reason}, 1_500
-        assert expected?.(reason), inspect(reason)
-        assert Process.alive?(pid)
-      end
-    end
-
-    test "a beacon for another round is reported missed, not delivered", %{client: client} do
-      {:ok, pid} =
-        Watcher.start_link(client: client, delay: 0, retry: 5_000, fetch: &{:ok, beacon(&1 - 1)})
-
-      assert_receive {:drand_missed, ^pid, round, {:round_mismatch, expected: round, got: got}},
-                     1_500
-
-      assert got == round - 1
-      refute_received {:drand_beacon, ^pid, _}
-    end
-
-    test "a stale beacon is never repeated", %{client: client} do
-      {:ok, pid} =
-        Watcher.start_link(
-          client: client,
-          delay: 0,
-          retry: 5_000,
-          fetch: fn _ -> {:ok, beacon(7)} end
-        )
-
-      assert_receive {:drand_missed, ^pid, _, {:round_mismatch, expected: _, got: 7}}, 1_500
-      assert_receive {:drand_missed, ^pid, _, {:round_mismatch, expected: _, got: 7}}, 1_500
-      refute_received {:drand_beacon, ^pid, _}
-    end
-
-    test "a fetch that raises once is retried, and the round delivered", %{client: client} do
-      {now, _shift} = test_clock(client, 50)
-      {:ok, calls} = Agent.start_link(fn -> 0 end)
-
-      fetch = fn round ->
-        if Agent.get_and_update(calls, &{&1, &1 + 1}) == 0, do: raise("flaky")
-        {:ok, beacon(round)}
-      end
-
-      {:ok, pid} =
-        Watcher.start_link(client: client, delay: 0, retry: 100, clock: now, fetch: fetch)
-
-      round = round_at(client, now.())
-      assert_receive {:drand_beacon, ^pid, %Beacon{round: ^round}}, 1_000
-      refute_received {:drand_missed, ^pid, _, _}
-    end
-
+  describe "messages" do
     test "stray messages are ignored", %{client: client} do
       {:ok, pid} = Watcher.start_link(client: client, delay: 0, fetch: ok_fetch(self()))
       assert_receive {:drand_beacon, ^pid, _}, 1_500
@@ -574,18 +503,6 @@ defmodule Drand.WatcherFetchTest do
 
       assert_receive {:drand_beacon, ^pid, _}, 1_500
       assert Process.alive?(pid)
-    end
-
-    property "no fetch result can crash the watcher", %{client: client} do
-      check all result <- term(), max_runs: 25 do
-        {:ok, pid} =
-          Watcher.start_link(client: client, delay: 0, retry: 5_000, fetch: fn _ -> result end)
-
-        assert_receive {:drand_missed, ^pid, _round, _reason}, 1_500
-        assert Process.alive?(pid)
-        Process.unlink(pid)
-        Process.exit(pid, :kill)
-      end
     end
   end
 end

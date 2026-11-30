@@ -15,9 +15,8 @@
 #   that put each hostile behaviour (hang, slow drip, oversized body, endless
 #   1xx responses, bad JSON, 500, refused connection, bad signature, closed
 #   connection) in front of a good relay, plus lists with no good relay
-# - watchers: watchers and streams started, cancelled, abandoned and given
-#   fetch functions that raise, with subscribers that exit normally or are
-#   killed
+# - watchers: watchers and streams started, cancelled and abandoned, with
+#   fetches that fail and subscribers that exit normally or are killed
 #
 # Every result is checked against what that input must produce. Memory (BEAM
 # and the OS process's RSS, which is where a leak in the Rust NIF would
@@ -256,9 +255,6 @@ defmodule Drand.Bench.BurnIn do
     fetch =
       case :rand.uniform(4) do
         1 ->
-          fn _round -> raise "burn-in fetch failure" end
-
-        2 ->
           fn _round -> {:error, :burn_in} end
 
         _ ->

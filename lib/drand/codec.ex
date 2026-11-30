@@ -36,10 +36,6 @@ defmodule Drand.Codec do
   def round(value, _field) when is_round(value), do: {:ok, value}
   def round(_value, field), do: {:error, {:invalid_field, field}}
 
-  @spec pos_integer(term(), atom()) :: {:ok, pos_integer()} | {:error, {:invalid_field, atom()}}
-  def pos_integer(value, _field) when is_integer(value) and value > 0, do: {:ok, value}
-  def pos_integer(_value, field), do: {:error, {:invalid_field, field}}
-
   @spec integer(term(), atom()) :: {:ok, integer()} | {:error, {:invalid_field, atom()}}
   def integer(value, _field) when is_integer(value), do: {:ok, value}
   def integer(_value, field), do: {:error, {:invalid_field, field}}

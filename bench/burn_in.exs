@@ -59,21 +59,6 @@ defmodule Drand.Bench.BurnIn do
 
   # --- outcome bookkeeping --------------------------------------------------
 
-  def setup_stats do
-    counters = :counters.new(16, [:write_concurrency])
-    :persistent_term.put({__MODULE__, :counters}, counters)
-
-    :persistent_term.put(
-      {__MODULE__, :latency},
-      :ets.new(:burn_latency, [:duplicate_bag, :public, write_concurrency: true])
-    )
-
-    :persistent_term.put(
-      {__MODULE__, :anomalies},
-      :ets.new(:burn_anomalies, [:ordered_set, :public, write_concurrency: true])
-    )
-  end
-
   @slots %{
     verify_ok: 1,
     verify_rejected: 2,
@@ -87,6 +72,21 @@ defmodule Drand.Bench.BurnIn do
     anomalies: 10,
     loop_crashes: 11
   }
+
+  def setup_stats do
+    counters = :counters.new(map_size(@slots), [:write_concurrency])
+    :persistent_term.put({__MODULE__, :counters}, counters)
+
+    :persistent_term.put(
+      {__MODULE__, :latency},
+      :ets.new(:burn_latency, [:duplicate_bag, :public, write_concurrency: true])
+    )
+
+    :persistent_term.put(
+      {__MODULE__, :anomalies},
+      :ets.new(:burn_anomalies, [:ordered_set, :public, write_concurrency: true])
+    )
+  end
 
   def bump(name, n \\ 1),
     do: :counters.add(:persistent_term.get({__MODULE__, :counters}), @slots[name], n)
@@ -190,11 +190,9 @@ defmodule Drand.Bench.BurnIn do
   defp expect(counter, true, _what, _result), do: bump(counter)
   defp expect(_counter, false, what, result), do: anomaly(what, result)
 
-  defp flip(bytes) do
-    bit = :rand.uniform(bit_size(bytes)) - 1
-    <<head::bitstring-size(^bit), b::1, tail::bitstring>> = bytes
-    <<head::bitstring, 1 - b::1, tail::bitstring>>
-  end
+  defp flip(bytes), do: Drand.Test.Vectors.flip_bit(bytes, :rand.uniform(bit_size(bytes)) - 1)
+
+  defp pick(tuple), do: elem(tuple, :rand.uniform(tuple_size(tuple)) - 1)
 
   # Relay lists and their weights: {weight, first relays, ends with a good relay?}
   def fetch_plans(local) do
@@ -217,21 +215,26 @@ defmodule Drand.Bench.BurnIn do
     ]
   end
 
+  # Per chain: a client for each plan, built once, and the rounds to ask for.
   def fetch_inputs(local) do
-    rounds = for {chain, beacons} <- Data.sweep_rounds(), b <- beacons, do: {chain, b.round}
+    plans = for {weight, relays, good?} <- fetch_plans(local), _ <- 1..weight, do: {relays, good?}
 
-    plans =
-      for {weight, relays, good?} <- fetch_plans(local), _ <- 1..weight do
-        {relays, good?}
+    chains =
+      for {chain, beacons} <- Data.sweep_rounds() do
+        clients =
+          for {relays, good?} <- plans,
+              do: {Data.client(chain, relays, timeout: 1_000), relays, good?}
+
+        {List.to_tuple(clients), beacons |> Enum.map(& &1.round) |> List.to_tuple()}
       end
 
-    {List.to_tuple(rounds), List.to_tuple(plans)}
+    List.to_tuple(chains)
   end
 
-  def fetch_once({rounds, plans}) do
-    {chain, round} = elem(rounds, :rand.uniform(tuple_size(rounds)) - 1)
-    {relays, good?} = elem(plans, :rand.uniform(tuple_size(plans)) - 1)
-    client = Data.client(chain, relays, timeout: 1_000)
+  def fetch_once(chains) do
+    {clients, rounds} = pick(chains)
+    {client, relays, good?} = pick(clients)
+    round = pick(rounds)
     {us, result} = :timer.tc(fn -> Drand.get(client, round) end)
 
     case {good?, result} do
@@ -434,7 +437,7 @@ BurnIn.setup_stats()
 {relay_port, local, relay_os_pid} = BurnIn.start_relay()
 verify_inputs = BurnIn.verify_inputs()
 fetch_inputs = BurnIn.fetch_inputs(local)
-watch_client = Data.client(Data.quicknet(), [LocalRelay.url(local, "ok")])
+watch_client = Data.client(Drand.Chains.quicknet(), [LocalRelay.url(local, "ok")])
 
 run_load = fn duration_s ->
   stop_at = System.monotonic_time(:millisecond) + duration_s * 1000
@@ -482,23 +485,23 @@ row = fn s, start ->
   f = BurnIn.take_latency(:fetch)
   pp = fn p -> if p.n == 0, do: "-", else: "#{p.p50}/#{p.p99}" end
 
-  line =
-    [
-      String.pad_leading("#{div(s.t - start, 1000)}", 6),
-      String.pad_leading("#{BurnIn.mib(s.total)}", 11),
-      String.pad_leading("#{BurnIn.mib(s.binary)}", 11),
-      String.pad_leading("#{BurnIn.mib(s.rss)}", 9),
-      String.pad_leading("#{BurnIn.mib(s.relay_rss)}", 11),
-      String.pad_leading("#{s.processes}", 8),
-      String.pad_leading("#{s.watchers}", 9),
-      String.pad_leading("#{s.ports}", 6),
-      String.pad_leading("#{s.ets}", 4),
-      String.pad_leading("#{s.atoms}", 6),
-      String.pad_leading("#{s.run_queue}", 5),
-      String.pad_leading(pp.(v), 20),
-      String.pad_leading(pp.(f), 18)
-    ]
-    |> Enum.join()
+  columns = [
+    {div(s.t - start, 1000), 6},
+    {BurnIn.mib(s.total), 11},
+    {BurnIn.mib(s.binary), 11},
+    {BurnIn.mib(s.rss), 9},
+    {BurnIn.mib(s.relay_rss), 11},
+    {s.processes, 8},
+    {s.watchers, 9},
+    {s.ports, 6},
+    {s.ets, 4},
+    {s.atoms, 6},
+    {s.run_queue, 5},
+    {pp.(v), 20},
+    {pp.(f), 18}
+  ]
+
+  line = Enum.map_join(columns, fn {value, width} -> String.pad_leading("#{value}", width) end)
 
   IO.puts(line)
   {Map.merge(s, %{verify: v, fetch: f}), line}

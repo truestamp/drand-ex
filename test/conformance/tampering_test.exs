@@ -18,10 +18,7 @@ defmodule Drand.Conformance.TamperingTest do
   @infinity_bit 1
   @sign_bit 2
 
-  defp flip(bytes, bit) do
-    <<pre::bitstring-size(^bit), b::1, post::bitstring>> = bytes
-    <<pre::bitstring, 1 - b::1, post::bitstring>>
-  end
+  defp flip(bytes, bit), do: Vectors.flip_bit(bytes, bit)
 
   defp with_signature(beacon, signature),
     do: %{beacon | signature: signature, randomness: Beacon.randomness(signature)}

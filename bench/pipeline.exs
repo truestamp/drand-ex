@@ -17,7 +17,7 @@ alias Drand.{Beacon, ChainInfo, Relay, Scheme}
 time = Keyword.get(opts, :time, 3)
 config = [time: time, warmup: 1, memory_time: 0.5, print: [fast_warning: false]]
 
-chain = Data.quicknet()
+chain = Drand.Chains.quicknet()
 {_chain, [beacon | _]} = Enum.find(Data.sweep_rounds(), fn {c, _} -> c == chain end)
 v2 = Data.relay_body(beacon)
 v1 = Beacon.to_map(beacon)
@@ -67,14 +67,16 @@ memory =
 
 round_url = Relay.round_url(%Relay{url: ok, api: :v2}, hex, beacon.round)
 
+local_client = Data.client(chain, [ok])
+
 # Warm the connection pool, so the first sample is not a TCP connect.
-{:ok, _} = Drand.get(Data.client(chain, [ok]), beacon.round)
+{:ok, _} = Drand.get(local_client, beacon.round)
 
 Benchee.run(
   %{
     "Drand.get, in-memory transport" => fn -> {:ok, _} = Drand.get(memory, beacon.round) end,
     "Drand.get, localhost relay" => fn ->
-      {:ok, _} = Drand.get(Data.client(chain, [ok]), beacon.round)
+      {:ok, _} = Drand.get(local_client, beacon.round)
     end,
     "Drand.HTTP.get alone, localhost" => fn -> {:ok, _} = Drand.HTTP.get(round_url, []) end,
     "Req.get alone, localhost (no bounds)" => fn ->

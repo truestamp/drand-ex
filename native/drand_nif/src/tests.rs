@@ -5,7 +5,7 @@
 //! are read from the repository's `test/vectors`, the same files the Elixir
 //! conformance tests use.
 
-use super::{Group, Reason, verify_g1, verify_g2, verify_signature};
+use super::{Group, Reason, verify_signature};
 use blst::BLST_ERROR;
 use proptest::prelude::*;
 use serde_json::Value;
@@ -38,34 +38,20 @@ struct Vector {
 }
 
 impl Vector {
+    fn verify_with(&self, public_key: &[u8], signature: &[u8]) -> Result<(), Reason> {
+        verify_signature(self.group, self.dst, public_key, &self.message, signature)
+    }
+
     fn verify(&self) -> Result<(), Reason> {
-        verify_signature(
-            self.group,
-            self.dst,
-            &self.public_key,
-            &self.message,
-            &self.signature,
-        )
+        self.verify_with(&self.public_key, &self.signature)
     }
 
     fn with_signature(&self, signature: &[u8]) -> Result<(), Reason> {
-        verify_signature(
-            self.group,
-            self.dst,
-            &self.public_key,
-            &self.message,
-            signature,
-        )
+        self.verify_with(&self.public_key, signature)
     }
 
     fn with_public_key(&self, public_key: &[u8]) -> Result<(), Reason> {
-        verify_signature(
-            self.group,
-            self.dst,
-            public_key,
-            &self.message,
-            &self.signature,
-        )
+        self.verify_with(public_key, &self.signature)
     }
 }
 
@@ -671,10 +657,8 @@ fn odd_sized_tags_and_messages_fail_without_panicking() {
     let huge_message = vec![7u8; 1 << 20];
     for v in [g1(), g2()] {
         for dst in [&b""[..], &huge_tag] {
-            let f = |pk: &[u8], msg: &[u8], sig: &[u8]| match v.group {
-                Group::G1 => verify_g1(dst, pk, msg, sig),
-                Group::G2 => verify_g2(dst, pk, msg, sig),
-            };
+            let f =
+                |pk: &[u8], msg: &[u8], sig: &[u8]| verify_signature(v.group, dst, pk, msg, sig);
             assert_eq!(
                 f(&v.public_key, &v.message, &v.signature),
                 Err(Reason::VerificationFailed)

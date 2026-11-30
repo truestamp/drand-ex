@@ -87,6 +87,12 @@ defmodule Drand.Test.Vectors do
 
   def hex(string), do: Base.decode16!(string, case: :mixed)
 
+  @doc "`bytes` with bit `bit` (0 is the most significant bit of the first byte) flipped."
+  def flip_bit(bytes, bit) do
+    <<pre::bitstring-size(^bit), b::1, post::bitstring>> = bytes
+    <<pre::bitstring, 1 - b::1, post::bitstring>>
+  end
+
   defp js_info(%{"info_v1" => map}) do
     {:ok, info} = ChainInfo.from_map(map)
     info

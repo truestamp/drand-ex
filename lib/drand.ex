@@ -113,9 +113,8 @@ defmodule Drand do
   An unknown option, a `:max_lag` that is not a non-negative integer or a
   `:now` that is not a `DateTime` gives `{:error, {:invalid_option, {name,
   value}}}` before any request, so a misspelt option cannot turn the
-  freshness check off. Options that are not a keyword list are refused the
-  same way, with the offending element, or the whole argument when it is not
-  a list, in place of `{name, value}`.
+  freshness check off (see the moduledoc for options that are not a keyword
+  list).
   """
   @spec latest(Client.t(), keyword()) :: {:ok, Beacon.t()} | {:error, term()}
   def latest(%Client{} = client, opts \\ []) do

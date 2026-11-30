@@ -279,6 +279,17 @@ defmodule Drand.WatcherTest do
 
       assert {:error, {:invalid_option, {:subscriber, nil}}} =
                GenServer.start(Watcher, client: client)
+
+      assert {:ok, pid} =
+               GenServer.start(Watcher,
+                 client: client,
+                 subscriber: self(),
+                 delay: 0,
+                 fetch: ok_fetch(self())
+               )
+
+      assert_receive {:drand_beacon, ^pid, %Beacon{}}, 2_500
+      GenServer.stop(pid)
     end
 
     test "without :fetch, refuses a chain whose scheme it cannot verify", %{client: client} do
@@ -1056,7 +1067,7 @@ defmodule Drand.WatcherStreamTest do
                end)
 
       assert_received {:watcher, watcher}
-      assert :sys.get_state(watcher).max_backlog == 1_000
+      assert {_unread, 1_000} = :sys.get_state(watcher).backlog
       Process.exit(watcher, :kill)
     end
 

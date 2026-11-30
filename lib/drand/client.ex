@@ -29,7 +29,7 @@ defmodule Drand.Client do
   any other, such as `evmnet`'s.
   """
 
-  alias Drand.{ChainInfo, Chains, Relay, Scheme, Transport}
+  alias Drand.{ChainInfo, Chains, Codec, Relay, Scheme, Transport}
 
   # :transport_opts is where credentials go (an authorization header, a proxy
   # password, a custom transport's API key), so it is never printed: not by
@@ -182,7 +182,7 @@ defmodule Drand.Client do
   end
 
   defp fetch_info(client, pinned) do
-    hex = Base.encode16(pinned, case: :lower)
+    hex = Codec.encode(pinned)
 
     client
     |> first_ok(&Relay.info_url(&1, hex), &accept_info(&1, pinned))
@@ -245,6 +245,13 @@ defmodule Drand.Client do
   end
 
   defp transport(other), do: {:error, {:invalid_transport, other}}
+
+  @doc false
+  # The client with its credential-bearing fields replaced, for status and
+  # crash reports (see Drand.Watcher.format_status/1). Inspect leaves out the
+  # same fields.
+  @spec redact(t()) :: %__MODULE__{transport_opts: :redacted}
+  def redact(%__MODULE__{} = client), do: %{client | transport_opts: :redacted}
 end
 
 defimpl Inspect, for: Drand.Client do

@@ -6,7 +6,7 @@ defmodule Drand.Bench.Data do
   # Inputs shared by the benchmarks and the burn-in: the genuine rounds in
   # test/vectors and the sweep captures a local relay serves.
 
-  alias Drand.{Beacon, Chains, ChainInfo, Client}
+  alias Drand.{Beacon, ChainInfo, Client}
   alias Drand.Test.Vectors
 
   @doc "One genuine `{info, beacon}` per scheme, keyed by scheme ID."
@@ -29,8 +29,7 @@ defmodule Drand.Bench.Data do
   @doc "What a local relay serves: `{chain_hash_hex, round}` to the v2 JSON."
   def relay_rounds do
     for {chain, beacons} <- sweep_rounds(), beacon <- beacons, into: %{} do
-      map = Beacon.to_map(beacon) |> Map.delete("randomness")
-      {{ChainInfo.hex_hash(chain), beacon.round}, map}
+      {{ChainInfo.hex_hash(chain), beacon.round}, relay_body(beacon)}
     end
   end
 
@@ -41,9 +40,6 @@ defmodule Drand.Bench.Data do
   def client(chain, urls, transport_opts \\ []) do
     Client.new!(chain: chain, relays: urls, transport_opts: transport_opts)
   end
-
-  def quicknet, do: Chains.quicknet()
-  def default, do: Chains.default()
 
   @doc "Wall-clock statistics for a list of microsecond timings."
   def percentiles([]), do: %{n: 0}

@@ -104,8 +104,8 @@ fn verify_signature(
     }
 }
 
-// The two functions below differ only in the blst module: min_sig puts the
-// signature on G1 (48 bytes) and the key on G2 (96 bytes), min_pk the reverse.
+// One body, generated for each blst module: min_sig puts the signature on G1
+// (48 bytes) and the key on G2 (96 bytes), min_pk the reverse.
 //
 // `uncompress` accepts only the compressed form: the exact compressed length
 // with the compression flag set, and an x coordinate below the field modulus.
@@ -117,40 +117,29 @@ fn verify_signature(
 // `verify(true, ..)` repeats the signature group check inside the pairing.
 // It is redundant after `validate`, and is kept as a second guard: without
 // any group check, a genuine signature plus a small-order point verifies.
+macro_rules! verify_in {
+    ($name:ident, $module:path) => {
+        fn $name(
+            dst: &[u8],
+            public_key: &[u8],
+            message: &[u8],
+            signature: &[u8],
+        ) -> Result<(), Reason> {
+            use $module::{PublicKey, Signature};
 
-fn verify_g1(
-    dst: &[u8],
-    public_key: &[u8],
-    message: &[u8],
-    signature: &[u8],
-) -> Result<(), Reason> {
-    use blst::min_sig::{PublicKey, Signature};
-
-    let pk = PublicKey::uncompress(public_key)
-        .and_then(|pk| pk.validate().map(|()| pk))
-        .map_err(|_| Reason::BadPublicKey)?;
-    let sig = Signature::uncompress(signature)
-        .and_then(|sig| sig.validate(true).map(|()| sig))
-        .map_err(|_| Reason::BadSignature)?;
-    pairing_result(sig.verify(true, message, dst, &[], &pk, false))
+            let pk = PublicKey::uncompress(public_key)
+                .and_then(|pk| pk.validate().map(|()| pk))
+                .map_err(|_| Reason::BadPublicKey)?;
+            let sig = Signature::uncompress(signature)
+                .and_then(|sig| sig.validate(true).map(|()| sig))
+                .map_err(|_| Reason::BadSignature)?;
+            pairing_result(sig.verify(true, message, dst, &[], &pk, false))
+        }
+    };
 }
 
-fn verify_g2(
-    dst: &[u8],
-    public_key: &[u8],
-    message: &[u8],
-    signature: &[u8],
-) -> Result<(), Reason> {
-    use blst::min_pk::{PublicKey, Signature};
-
-    let pk = PublicKey::uncompress(public_key)
-        .and_then(|pk| pk.validate().map(|()| pk))
-        .map_err(|_| Reason::BadPublicKey)?;
-    let sig = Signature::uncompress(signature)
-        .and_then(|sig| sig.validate(true).map(|()| sig))
-        .map_err(|_| Reason::BadSignature)?;
-    pairing_result(sig.verify(true, message, dst, &[], &pk, false))
-}
+verify_in!(verify_g1, blst::min_sig);
+verify_in!(verify_g2, blst::min_pk);
 
 // blst's verify returns only BLST_SUCCESS or BLST_VERIFY_FAIL here: decoding
 // and group errors were all caught above.

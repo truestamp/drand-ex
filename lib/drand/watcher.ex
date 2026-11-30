@@ -19,13 +19,9 @@ defmodule Drand.Watcher do
   - `{:drand_missed, watcher, round, reason}` for a round it tried to fetch
     and could not before the next one was due
 
-  A round skipped without an attempt, after a stall or a slow fetch (see
-  Rounds), gets no message; compare round numbers to detect such gaps.
-
   With the default fetch, every beacon delivered has been verified by
   `Drand.get/3`, and `reason` is the error it returned. A custom `:fetch`
-  replaces that call, so its beacons are delivered unverified (see `:fetch`
-  in `start_link/1`). The watcher still checks each one is for the round it
+  (see `start_link/1`) is not verified, but its beacon must be for the round
   asked for, and a fetch that misbehaves costs a round, never the watcher:
 
   - `{:round_mismatch, expected: round, got: other}` for a beacon of another
@@ -35,9 +31,9 @@ defmodule Drand.Watcher do
   - `{:fetch_raised, exception}` or `{:fetch_raised, {kind, value}}` for a
     fetch that raised, threw or exited
 
-  Terms the fetch supplies are cut down to `{:truncated, description}` past
-  1 KiB. A failed fetch is retried every `:retry` milliseconds while its round
-  is still the newest.
+  Terms the fetch supplies are bounded as `Drand.Transport.bound/1` bounds
+  them. A failed fetch is retried every `:retry` milliseconds until the next
+  round is due to be fetched.
 
   The watcher monitors its subscriber and stops, with reason `:normal`, when
   the subscriber exits.
@@ -49,7 +45,8 @@ defmodule Drand.Watcher do
   newer one is already due: after a failing fetch, a slow one, or a timer
   that fired late because the machine slept or the scheduler stalled. The
   watcher then moves on to the newest round, as drand's clients do, and never
-  delivers a round it has passed. With `every: n`, only rounds divisible by
+  delivers a round it has passed. A round skipped without an attempt gets no
+  `:drand_missed`; compare round numbers to detect such gaps. With `every: n`, only rounds divisible by
   `n` are delivered, which suits a fast chain such as quicknet (3s) when a
   round a minute is enough (`every: 20`).
 
@@ -64,13 +61,9 @@ defmodule Drand.Watcher do
   forwards the watcher moves on to the newest round; neither makes it repeat
   or reorder a round.
 
-  A forward step that is later undone, such as a bad NTP step that is then
-  corrected, has a cost. While the clock is ahead the watcher asks for
-  rounds that relays do not have yet, which fail and are retried or reported
-  missed. Once the clock is set back, the watcher still waits for the round
-  it had moved on to, so it delivers nothing for about as long as the clock
-  was ahead, and the rounds in that gap are skipped without a
-  `:drand_missed` message.
+  A forward step that is later undone (a bad NTP step, then corrected) costs
+  rounds: the watcher waits for the round it had moved on to, so it delivers
+  nothing for about as long as the clock was ahead.
 
   ## Example
 
@@ -96,11 +89,6 @@ defmodule Drand.Watcher do
       ]
 
       Supervisor.start_link(children, strategy: :rest_for_one)
-
-  The child spec is `restart: :transient`: a watcher that crashes is
-  restarted, and one that stops because its subscriber exited is not, so a
-  subscriber that is gone for good cannot put the supervisor in a restart
-  loop.
   """
 
   use GenServer
@@ -124,8 +112,8 @@ defmodule Drand.Watcher do
   @max_every 0xFFFF_FFFF
 
   # What each option must be, for ArgumentError messages. :clock (a function
-  # returning wall-clock milliseconds), :max_backlog and :unread (see
-  # stream/2) are for tests and for stream/2, and are not documented.
+  # returning wall-clock milliseconds) and :max_backlog (see stream/2) are
+  # for tests and for stream/2, and are not documented.
   @requirements %{
     client: "a Drand.Client whose chain has valid timing",
     subscriber: "a pid or a registered name",
@@ -134,8 +122,7 @@ defmodule Drand.Watcher do
     retry: "an integer of at least #{@min_retry}",
     fetch: "a function of one argument",
     clock: "a function of no arguments",
-    max_backlog: "a positive integer",
-    unread: "an :atomics reference"
+    max_backlog: "a positive integer"
   }
 
   # The longest a timer runs before the watcher reads the clock again. Timers
@@ -145,8 +132,7 @@ defmodule Drand.Watcher do
   @max_wait 10_000
 
   # stream/2: the messages from its watcher a consumer may leave unread
-  # before the watcher stops, so an abandoned stream cannot fill the
-  # consumer's mailbox.
+  # before the watcher stops.
   @stream_backlog 1_000
 
   @doc """
@@ -184,10 +170,8 @@ defmodule Drand.Watcher do
     {gen_opts, opts} = Keyword.split(opts, @gen_opts)
     opts = Keyword.put_new(opts, :subscriber, self())
 
-    case validate(opts) do
-      {:ok, _opts} -> GenServer.start_link(__MODULE__, opts, gen_opts)
-      {:error, {:invalid_option, option}} -> raise ArgumentError, message(option)
-      {:error, _reason} = error -> error
+    with {:ok, opts} <- validate!(opts) do
+      GenServer.start_link(__MODULE__, {opts, nil}, gen_opts)
     end
   end
 
@@ -219,8 +203,7 @@ defmodule Drand.Watcher do
   The stream runs a watcher that monitors the consuming process, and stops it
   when the stream halts, without waiting for a fetch in progress. The watcher
   is not linked to the consumer, so neither can take the other down through
-  a link. Missed rounds are
-  skipped. Takes the options of `start_link/1` except `:client`,
+  a link. Missed rounds are skipped. Takes the options of `start_link/1` except `:client`,
   `:subscriber` and the `GenServer` options, and checks them when the stream
   is built: an invalid option, or a client with an unsupported scheme and no
   `:fetch`, raises `ArgumentError` here rather than when it is enumerated.
@@ -235,14 +218,10 @@ defmodule Drand.Watcher do
   the next time it waits for a round, whether or not it traps exits.
 
   The watcher also stops when the consuming process exits, and when 1_000 of
-  the messages it sent are unread. Other messages in the consumer's mailbox
-  do not count. The second rule covers a
-  stream that is abandoned: enumeration suspended and never resumed (for
-  example a continuation dropped after `Enumerable.reduce/3` returned
-  `{:suspended, ...}`), or a `Stream.zip/2` whose other stream raised and
-  whose caller rescued. Such a stream never runs its cleanup, so its watcher
-  would otherwise send one message per round until the consumer exits. For a
-  long-lived subscription, run `start_link/1` under a supervisor instead.
+  the messages it sent are unread (other messages in the mailbox do not
+  count). The second rule covers an abandoned stream, one suspended and never
+  resumed, which never runs its cleanup. For a long-lived subscription, run
+  `start_link/1` under a supervisor instead.
   """
   @spec stream(Client.t(), [option()]) :: Enumerable.t(Beacon.t())
   def stream(%Client{} = client, opts \\ []) when is_list(opts) do
@@ -250,10 +229,15 @@ defmodule Drand.Watcher do
     Stream.resource(fn -> start_stream(opts) end, &next/1, &stop/1)
   end
 
+  # Options arrive validated from start_link/1 or stream/2. `backlog` is nil,
+  # or a stream's {unread counter, limit} (see notify/2).
   @impl GenServer
-  def init(opts) do
+  def init({opts, backlog}), do: start(opts, backlog)
+
+  # GenServer.start(Drand.Watcher, opts) directly, bypassing start_link/1.
+  def init(opts) when is_list(opts) do
     case validate(opts) do
-      {:ok, opts} -> start(opts)
+      {:ok, opts} -> start(opts, nil)
       {:error, reason} -> {:stop, reason}
     end
   end
@@ -274,8 +258,8 @@ defmodule Drand.Watcher do
     do: {:stop, :normal, state}
 
   # Stray messages, such as a late reply to a call made inside a custom
-  # :fetch or a superseded timer, are dropped rather than crashing the
-  # watcher and, through the link, its caller.
+  # :fetch or a tick that is not the pending timer's, are dropped rather than
+  # crashing the watcher and, through the link, its caller.
   def handle_info(_message, state), do: {:noreply, state}
 
   # The client's transport options may hold credentials, and the default
@@ -284,8 +268,7 @@ defmodule Drand.Watcher do
   @impl GenServer
   def format_status(status), do: Map.replace_lazy(status, :state, &redact/1)
 
-  defp redact(%{client: client} = state),
-    do: %{state | client: %{client | transport_opts: :redacted}, fetch: :redacted}
+  defp redact(state), do: %{state | client: Client.redact(state.client), fetch: :redacted}
 
   ## Options
 
@@ -311,7 +294,6 @@ defmodule Drand.Watcher do
   defp valid?(:fetch, fun), do: is_function(fun, 1)
   defp valid?(:clock, fun), do: is_function(fun, 0)
   defp valid?(:max_backlog, n), do: is_integer(n) and n > 0
-  defp valid?(:unread, ref), do: is_reference(ref)
   defp valid?(_name, _value), do: false
 
   # Drand.get/3 refuses a chain whose scheme it cannot verify, so without a
@@ -324,6 +306,13 @@ defmodule Drand.Watcher do
     end
   end
 
+  defp validate!(opts) do
+    case validate(opts) do
+      {:error, {:invalid_option, option}} -> raise ArgumentError, message(option)
+      result -> result
+    end
+  end
+
   defp message({name, value}) do
     case Map.fetch(@requirements, name) do
       {:ok, requirement} -> "#{name} must be #{requirement}, got: #{inspect(value)}"
@@ -333,7 +322,7 @@ defmodule Drand.Watcher do
 
   ## Scheduling
 
-  defp start(opts) do
+  defp start(opts, backlog) do
     case subscriber_pid(opts[:subscriber]) do
       nil ->
         :ignore
@@ -350,8 +339,7 @@ defmodule Drand.Watcher do
           retry: opts[:retry],
           fetch: opts[:fetch] || (&Drand.get(client, &1)),
           clock: opts[:clock] || fn -> System.os_time(:millisecond) end,
-          max_backlog: opts[:max_backlog],
-          unread: opts[:unread],
+          backlog: backlog,
           target: nil,
           attempt_at: nil,
           error: nil,
@@ -369,12 +357,11 @@ defmodule Drand.Watcher do
   # genesis the current round is 0, so this waits for the first.
   defp first_target(state) do
     current = max(round_at(state, state.clock.()), 1)
-    target = if rem(current, state.every) == 0, do: current, else: next_aligned(state, current)
-    retarget(state, target)
+    retarget(state, next_aligned(state, current - 1))
   end
 
   defp retarget(state, round),
-    do: %{state | target: round, attempt_at: due(state, round) + state.delay, error: nil}
+    do: %{state | target: round, attempt_at: fetch_at(state, round), error: nil}
 
   # A tick that fires late (system sleep, a stalled scheduler, the wall clock
   # stepping forward) moves to the newest aligned round whose fetch time has
@@ -382,7 +369,7 @@ defmodule Drand.Watcher do
   # superseded round is reported missed if an attempt at it had failed. The
   # target only ever rises, so a clock stepping back cannot repeat a round.
   defp catch_up(state, now) do
-    newest = aligned_floor(state, round_at(state, now - state.delay))
+    newest = newest_due(state, now)
 
     if newest > state.target do
       if state.error, do: notify(state, {:drand_missed, self(), state.target, state.error})
@@ -401,9 +388,8 @@ defmodule Drand.Watcher do
       {:error, reason} ->
         retry_at = state.clock.() + state.retry
 
-        # The next round is fetched `delay` after its time, so a retry is
-        # worth making until then.
-        if retry_at < due(state, next_aligned(state, state.target)) + state.delay do
+        # A retry is worth making until the next round is due to be fetched.
+        if retry_at < fetch_at(state, next_aligned(state, state.target)) do
           {:noreply, schedule(%{state | attempt_at: retry_at, error: reason})}
         else
           notify(state, {:drand_missed, self(), state.target, reason})
@@ -412,15 +398,10 @@ defmodule Drand.Watcher do
     end
   end
 
-  # The next aligned round, or a newer one if it is already due: a slow fetch
-  # moves on to the newest round instead of skipping it or replaying passed
-  # ones. Rounds are measured at now - delay, because a round is fetched
-  # `delay` after its time; measuring at now would treat every round as
-  # stale once the delay is longer than the period.
+  # On to the next aligned round. If a slow fetch means a newer one is
+  # already due, the next tick fires at once and catch_up/2 moves there.
   defp advance(state) do
-    newest = aligned_floor(state, round_at(state, state.clock.() - state.delay))
-    state = retarget(state, max(next_aligned(state, state.target), newest))
-
+    state = retarget(state, next_aligned(state, state.target))
     if backlogged?(state), do: {:stop, :normal, state}, else: {:noreply, schedule(state)}
   end
 
@@ -437,6 +418,12 @@ defmodule Drand.Watcher do
   # reading can make them raise.
   defp due(%{client: %{chain: chain}}, round),
     do: (chain.genesis_time + (round - 1) * chain.period) * 1000
+
+  # A round is fetched `delay` after its time, so the newest round due to be
+  # fetched is measured at now - delay; measuring at now would treat every
+  # round as stale once the delay is longer than the period.
+  defp fetch_at(state, round), do: due(state, round) + state.delay
+  defp newest_due(state, now), do: aligned_floor(state, round_at(state, now - state.delay))
 
   defp round_at(%{client: %{chain: chain}}, ms) do
     since = ms - chain.genesis_time * 1000
@@ -461,8 +448,8 @@ defmodule Drand.Watcher do
       {:ok, %Beacon{round: other}} ->
         {:error, {:round_mismatch, expected: target, got: Transport.bound(other)}}
 
-      {:error, _reason} = error ->
-        error
+      {:error, reason} ->
+        {:error, Transport.bound(reason)}
 
       other ->
         {:error, {:invalid_fetch_result, Transport.bound(other)}}
@@ -473,16 +460,14 @@ defmodule Drand.Watcher do
     kind, value -> {:error, {:fetch_raised, Transport.bound({kind, value})}}
   end
 
-  # A stream's watcher counts the messages it sends in :unread, and the
-  # stream counts them back down as it reads them.
+  # A stream's watcher counts the messages it sends in its unread counter,
+  # and the stream counts them back down as it reads them.
   defp notify(state, message) do
     send(state.subscriber, message)
-    if state.unread, do: :atomics.add(state.unread, 1, 1)
+    with {unread, _limit} <- state.backlog, do: :atomics.add(unread, 1, 1)
   end
 
-  defp backlogged?(%{max_backlog: max, unread: unread}) when is_integer(max) and unread != nil,
-    do: :atomics.get(unread, 1) >= max
-
+  defp backlogged?(%{backlog: {unread, limit}}), do: :atomics.get(unread, 1) >= limit
   defp backlogged?(_state), do: false
 
   ## stream/2
@@ -495,12 +480,9 @@ defmodule Drand.Watcher do
 
     opts = Keyword.merge([client: client, max_backlog: @stream_backlog], opts)
 
-    case validate([{:subscriber, self()} | opts]) do
-      {:ok, _opts} ->
+    case validate!([{:subscriber, self()} | opts]) do
+      {:ok, opts} ->
         opts
-
-      {:error, {:invalid_option, option}} ->
-        raise ArgumentError, message(option)
 
       {:error, {:unsupported_scheme, id}} ->
         raise ArgumentError, "unsupported scheme #{inspect(id)}; give a :fetch to watch it"
@@ -510,10 +492,12 @@ defmodule Drand.Watcher do
   # The watcher is not linked: it monitors the consumer and stops when the
   # consumer exits, and the consumer monitors it, so that a watcher that dies
   # always ends the stream with {:watcher_down, reason}. The options were
-  # checked by stream_options/2.
+  # checked by stream_options/2; the consumer may not be the process that
+  # built the stream, so it becomes the subscriber here.
   defp start_stream(opts) do
     unread = :atomics.new(1, signed: true)
-    {:ok, pid} = GenServer.start(__MODULE__, [subscriber: self(), unread: unread] ++ opts)
+    backlog = {unread, opts[:max_backlog]}
+    {:ok, pid} = GenServer.start(__MODULE__, {Keyword.put(opts, :subscriber, self()), backlog})
     {pid, Process.monitor(pid), unread}
   end
 

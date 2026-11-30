@@ -6,21 +6,18 @@ defmodule Drand.Bench.LocalRelay do
   #
   # The first path segment picks how the relay behaves, so one server stands
   # in for any number of relays: "http://127.0.0.1:<port>/ok" serves rounds,
-  # "http://127.0.0.1:<port>/hang" never answers, and so on (see modes/0).
+  # "http://127.0.0.1:<port>/hang" never answers, and so on (see @modes).
   # Connections are HTTP/1.1 keep-alive, as the public relays are.
   #
-  # Every process the relay starts is recorded in an ETS table, so the
-  # burn-in can tell the relay's processes and sockets apart from the
-  # library's, and stop/1 can end them all by PID.
+  # Every process the relay starts is recorded in an ETS table, so stop/1 can
+  # end them all by PID. The bodies it serves sit in :persistent_term, so a
+  # connection handler holds a key, not a copy of every body.
 
   @modes ~w(ok badsig badjson e500 big slow hang close interim)
 
-  @doc "The behaviours a relay URL's first path segment can select."
-  def modes, do: @modes
-
   @doc """
   Starts a relay serving `rounds`, a map of `{chain_hash_hex, round}` to a
-  round's JSON map. Returns a handle for url/2, owned_by_relay?/2 and stop/1.
+  round's JSON map. Returns a handle for url/2 and stop/1.
   """
   def start(rounds) when is_map(rounds) do
     table = :ets.new(:drand_bench_relay, [:set, :public, write_concurrency: true])
@@ -41,7 +38,8 @@ defmodule Drand.Bench.LocalRelay do
       ])
 
     {:ok, port} = :inet.port(listen)
-    state = %{table: table, bodies: bodies, wrong: wrong}
+    :persistent_term.put({__MODULE__, table}, %{bodies: bodies, wrong: wrong})
+    state = %{table: table}
     acceptor = spawn(fn -> accept(listen, state) end)
     :ok = :gen_tcp.controlling_process(listen, acceptor)
     :ets.insert(table, {acceptor, :acceptor})
@@ -59,12 +57,6 @@ defmodule Drand.Bench.LocalRelay do
     "http://127.0.0.1:#{port}/refused"
   end
 
-  @doc "Whether a process belongs to the relay."
-  def owned_by_relay?(%{table: table}, pid), do: :ets.member(table, pid)
-
-  @doc "How many processes the relay is running."
-  def process_count(%{table: table}), do: :ets.info(table, :size)
-
   @doc "Stops the relay and every process it started."
   def stop(%{table: table, listen: listen}) do
     :gen_tcp.close(listen)
@@ -74,6 +66,7 @@ defmodule Drand.Bench.LocalRelay do
     end
 
     :ets.delete(table)
+    :persistent_term.erase({__MODULE__, table})
     :ok
   end
 
@@ -159,18 +152,20 @@ defmodule Drand.Bench.LocalRelay do
   end
 
   defp behave("ok", socket, key, state) do
-    case state.bodies do
+    case served(state).bodies do
       %{^key => body} -> reply(socket, 200, body)
       _ -> reply(socket, 404, ~s({"error":"not found"}))
     end
   end
 
   defp behave("badsig", socket, key, state) do
-    case state.wrong do
+    case served(state).wrong do
       %{^key => body} -> reply(socket, 200, body)
       _ -> reply(socket, 404, ~s({"error":"not found"}))
     end
   end
+
+  defp served(%{table: table}), do: :persistent_term.get({__MODULE__, table})
 
   defp behave("badjson", socket, _key, _state),
     do: reply(socket, 200, "<html>captive portal</html>")

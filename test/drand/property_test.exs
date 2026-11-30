@@ -49,8 +49,7 @@ defmodule Drand.PropertyTest do
                 member_of([{@quick, Chains.quicknet()}, {@chained, Chains.default()}]),
               bit <- integer(0..(bit_size(beacon.signature) - 1)),
               max_runs: 200 do
-      <<pre::bitstring-size(^bit), b::1, post::bitstring>> = beacon.signature
-      sig = <<pre::bitstring, 1 - b::1, post::bitstring>>
+      sig = Vectors.flip_bit(beacon.signature, bit)
       tampered = %{beacon | signature: sig, randomness: Beacon.randomness(sig)}
       assert {:error, _} = Verify.verify(chain, tampered)
     end

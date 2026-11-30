@@ -85,7 +85,7 @@ defmodule Drand.ChainInfo do
   @spec from_map(map()) :: {:ok, t()} | {:error, error()}
   def from_map(map) when is_map(map) do
     with {:ok, public_key} <- Codec.hex(map["public_key"], :public_key),
-         {:ok, period} <- Codec.pos_integer(map["period"], :period),
+         {:ok, period} <- Codec.integer(map["period"], :period),
          {:ok, genesis_time} <- Codec.integer(map["genesis_time"], :genesis_time),
          {:ok, genesis_seed} <- Codec.hex(map["genesis_seed"] || map["groupHash"], :genesis_seed),
          {:ok, declared} <- Codec.hex(map["chain_hash"] || map["hash"], :chain_hash),

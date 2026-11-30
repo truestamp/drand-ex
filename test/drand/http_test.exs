@@ -281,7 +281,9 @@ defmodule Drand.HTTPTest do
 
     test "returns an error if the process enforcing it is killed" do
       url = HostileRelay.start(fn _socket, _request -> Process.sleep(:infinity) end)
-      opts = [timeout: 60_000, req_options: [receive_timeout: 200]]
+      # The request must still be waiting when the guard is killed, however
+      # loaded the machine, so neither bound may fire first.
+      opts = [timeout: 60_000, req_options: [receive_timeout: 30_000]]
       task = Task.async(fn -> HTTP.get(url <> "/x", opts) end)
       guard = await_monitor(task.pid, [self()])
 

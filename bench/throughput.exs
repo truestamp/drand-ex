@@ -72,7 +72,7 @@ for scheme <- ["bls-unchained-g1-rfc9380", "pedersen-bls-chained"] do
   report.("Drand.verify/2, #{scheme}", fn -> :ok = Drand.verify(info, beacon) end)
 end
 
-chain = Data.quicknet()
+chain = Drand.Chains.quicknet()
 {_chain, beacons} = Enum.find(Data.sweep_rounds(), fn {c, _} -> c == chain end)
 local = LocalRelay.start(Data.relay_rounds())
 client = Data.client(chain, [LocalRelay.url(local, "ok")])

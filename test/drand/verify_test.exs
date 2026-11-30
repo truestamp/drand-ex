@@ -51,6 +51,18 @@ defmodule Drand.VerifyTest do
              {:error, :bad_signature}
   end
 
+  # The documented order: a bad key is the reason even when the signature is
+  # bad too. A caller can check a key alone by pairing it with any signature.
+  test "a key that is not a point is reported before a bad signature", %{quick: b} do
+    not_a_point = :binary.copy(<<0xFF>>, byte_size(Chains.quicknet().public_key))
+    bad_sig = with_signature(b, :binary.copy(<<0xFF>>, byte_size(b.signature)))
+
+    assert Verify.verify(%{Chains.quicknet() | public_key: not_a_point}, bad_sig) ==
+             {:error, :bad_public_key}
+
+    assert Verify.verify(Chains.quicknet(), bad_sig) == {:error, :bad_signature}
+  end
+
   test "a key of the wrong size is refused before the pairing check", %{
     quick: q,
     chained: [a | _]
